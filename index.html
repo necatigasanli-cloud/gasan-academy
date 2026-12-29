@@ -44,7 +44,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}footer a{c
 <footer>© GASAN ACADEMY · <a onclick="legal('p')">Məxfilik siyasəti</a> · <a onclick="legal('t')">İstifadə şərtləri</a></footer>
 <script>
 // Worker ünvanı (deploydan sonra bura yazılır)
-const API="https://gasan-academy.necatigasanli.workers.dev";
+const API="https://gasan-academy.imanmedia-az.workers.dev";
 const $=s=>document.querySelector(s);const app=$("#app");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let tok=null,user=null;try{tok=localStorage.getItem("ga_t");user=JSON.parse(localStorage.getItem("ga_u")||"null")}catch(e){}
