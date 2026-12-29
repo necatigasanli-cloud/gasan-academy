@@ -3,6 +3,10 @@
   "main": "worker.js",
   "compatibility_date": "2025-01-01",
   "d1_databases": [
-    { "binding": "DB", "database_name": "gasan-academy" }
+    {
+      "binding": "DB",
+      "database_name": "gasan-academy",
+      "database_id": "c31e0680-1e64-4220-b73f-14d2d36e06d7"
+    }
   ]
 }
