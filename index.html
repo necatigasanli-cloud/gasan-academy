@@ -223,8 +223,8 @@ if(a==="del"){if(!confirm("İstifadəçi və bütün nəticələri silinəcək. 
 aUsers()}catch(e){alert(e.message)}})}catch(e){bad(e)}}
 function modal(h){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="card">${h}</div>`;document.body.appendChild(m);return m}
 const ST={draft:["Qaralama",""],published:["Dərc olunub","ok"],closed:["Bağlı","bad"]};
-async function aExams(){try{const r=await api("GET","/api/admin/exams");$("#v").innerHTML=`<button class="btn s" id="ne">+ Yeni imtahan</button><div class="grid">${r.exams.map(e=>`<div class="card"><h3>${esc(e.title)}</h3><p><span class="pill ${ST[e.status][1]}">${ST[e.status][0]}</span> <span class="mut">${e.qn} sual · ${e.pts} bal · ${e.duration_min} dəq</span></p><div class="row2"><button class="btn o s" data-a="q" data-id="${e.id}">Suallar</button><button class="btn o s" data-a="ed" data-id="${e.id}">Parametrlər</button><button class="btn o s" data-a="at" data-id="${e.id}">Cəhdlər</button></div></div>`).join("")||'<div class="card mut">Hələ imtahan yoxdur.</div>'}</div>`;
-const byId=id=>r.exams.find(e=>e.id==id);$("#ne").onclick=()=>examForm(null);
+async function aExams(){try{const r=await api("GET","/api/admin/exams");$("#v").innerHTML=`<button class="btn s" id="ne">+ Yeni imtahan</button> <button class="btn s" id="fe">Fayldan imtahan yüklə</button><div class="grid">${r.exams.map(e=>`<div class="card"><h3>${esc(e.title)}</h3><p><span class="pill ${ST[e.status][1]}">${ST[e.status][0]}</span> <span class="mut">${e.qn} sual · ${e.pts} bal · ${e.duration_min} dəq</span></p><div class="row2"><button class="btn o s" data-a="q" data-id="${e.id}">Suallar</button><button class="btn o s" data-a="ed" data-id="${e.id}">Parametrlər</button><button class="btn o s" data-a="at" data-id="${e.id}">Cəhdlər</button></div></div>`).join("")||'<div class="card mut">Hələ imtahan yoxdur.</div>'}</div>`;
+const byId=id=>r.exams.find(e=>e.id==id);$("#ne").onclick=()=>examForm(null);$("#fe").onclick=()=>importExam(aExams);
 $("#v").querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const e=byId(b.dataset.id);({q:()=>aQuestions(e),ed:()=>examForm(e),at:()=>aAttempts(e)})[b.dataset.a]()})}catch(e){bad(e)}}
 function examForm(e){e=e||{title:"",description:"",subject:"",duration_min:30,pass_percent:50,attempts_limit:1,audience:"both",status:"draft",results_mode:"instant"};
 const m=modal(`<h3>${e.id?"İmtahan parametrləri":"Yeni imtahan"}</h3><label>Başlıq</label><input id="t" value="${esc(e.title)}"><label>Təsvir</label><textarea id="d" rows="2">${esc(e.description)}</textarea><label>Fənn</label><input id="sb" value="${esc(e.subject)}"><div class="row2"><div style="flex:1"><label>Müddət (dəq)</label><input id="du" type="number" value="${e.duration_min}"></div><div style="flex:1"><label>Keçid balı (%)</label><input id="pp" type="number" value="${e.pass_percent}"></div><div style="flex:1"><label>Cəhd sayı</label><input id="al" type="number" value="${e.attempts_limit}"></div></div><label>Başlama vaxtı (boş = dərhal)</label><input id="sa" type="datetime-local" value="${toLocalInput(e.start_at)}"><label>Bitmə vaxtı (boş = məhdudiyyətsiz)</label><input id="ea" type="datetime-local" value="${toLocalInput(e.end_at)}"><label>Kim iştirak edə bilər</label><select id="au"><option value="both">Müəllim və tələbə</option><option value="teacher">Yalnız müəllim</option><option value="student">Yalnız tələbə</option></select><label>Nəticə</label><select id="rm"><option value="instant">Avtomatik elan olunsun (açıq sual yoxdursa)</option><option value="manual">Mən əl ilə elan edim</option></select>${e.id?`<label>Status</label><select id="st"><option value="draft">Qaralama</option><option value="published">Dərc olunub</option><option value="closed">Bağlı</option></select>`:""}<div id="me"></div><div class="row2" style="margin-top:12px"><button class="btn" id="sv">Yadda saxla</button><button class="btn o" id="cl">Bağla</button>${e.id?'<button class="btn d" id="dl">Sil</button>':""}</div>`);
@@ -284,6 +284,40 @@ async function pdfText(file){
     out+=line+"\n"}
   return out}
 function htmlText(h){const d=new DOMParser().parseFromString(h,"text/html");d.querySelectorAll("script,style").forEach(x=>x.remove());d.querySelectorAll("br").forEach(x=>x.replaceWith("\n"));d.querySelectorAll("p,div,li,tr,h1,h2,h3,h4,h5,h6").forEach(x=>x.append("\n"));return d.body.textContent}
+async function readList(f,t){let list;if(f){const n=f.name.toLowerCase();if(n.endsWith(".pdf")){t=await pdfText(f);list=parseQuestions(t)}else if(n.endsWith(".json"))list=normalizeJsonQuestions(await f.text());else{t=await f.text();if(/\.html?$/.test(n))t=htmlText(t);list=parseQuestions(t)}}
+  else if(t.trim()){list=t.trim().startsWith("[")||t.trim().startsWith("{")?normalizeJsonQuestions(t):parseQuestions(t)}else throw new Error("Fayl seçin və ya mətn yapışdırın.");
+  if(!list.length)throw new Error("Sual tapılmadı. Format nümunəsinə baxın: sual nömrəsi, variantlar A) B) C), cavab sətri.");return list}
+const FMT_HELP=`<details style="margin-top:10px"><summary><b>Fayl necə hazırlanmalıdır?</b></summary><pre style="white-space:pre-wrap;background:#f4f6fa;padding:10px;border-radius:10px;font-size:13px">1. 2+2 neçədir?
+A) 3
+B) 4
+C) 5
+Cavab: B
+
+2. Sadə ədədləri seçin:
+A) 2
+B) 3
+C) 4
+Cavab: A, B
+
+3. Yer yumrudur.
+A) Doğru
+B) Yanlış
+Cavab: A
+
+4. İzah edin: ... (variantsız = açıq sual)
+
+Cavabları sonda da yaza bilərsiniz:
+Cavablar
+1-B
+2-A</pre><p class="mut">Cavabı yazılmayan suallarda düzgün variantı önbaxışda özünüz seçəcəksiniz.</p></details>`;
+function importExam(reload){
+  const m=modal(`<h3>Fayldan imtahan yarat</h3><p class="mut">İmtahan sualları faylda olsun (PDF, TXT, HTML, JSON). Aşağıda imtahanın parametrlərini yazın, qalanını proqram qurar.</p><label>Fayl</label><input type="file" id="fl" accept=".pdf,.json,.txt,.md,.html,.htm,application/pdf,application/json,text/plain,text/html"><label>Və ya mətni yapışdırın</label><textarea id="pt" rows="3"></textarea><label>İmtahanın adı</label><input id="t"><label>Fənn</label><input id="sb"><div class="row2"><div style="flex:1"><label>Müddət (dəq)</label><input id="du" type="number" value="30"></div><div style="flex:1"><label>Keçid balı (%)</label><input id="pp" type="number" value="50"></div><div style="flex:1"><label>Cəhd sayı</label><input id="al" type="number" value="1"></div></div><label>Hər sual üçün bal</label><input id="dp" type="number" step="0.5" value="1"><label>Kim iştirak edə bilər</label><select id="au"><option value="both">Müəllim və tələbə</option><option value="teacher">Yalnız müəllim</option><option value="student">Yalnız tələbə</option></select><label class="row2" style="margin-top:12px"><input type="checkbox" id="pub" style="width:auto" checked> Əlavə edəndən sonra dərhal dərc et</label>${FMT_HELP}<div id="me"></div><div class="row2" style="margin-top:12px"><button class="btn" id="go">Sualları tanı</button><button class="btn o" id="cl">Bağla</button></div>`);
+  $("#cl").onclick=()=>m.remove();$("#fl").onchange=()=>{const f=$("#fl").files[0];if(f&&!$("#t").value)$("#t").value=f.name.replace(/\.[^.]+$/,"").replace(/[_]+/g," ")};
+  $("#go").onclick=async()=>{const title=$("#t").value.trim();$("#me").innerHTML="";if(!title){$("#me").innerHTML='<div class="err">İmtahanın adını yazın.</div>';return}
+    $("#go").disabled=true;try{if($("#fl").files[0]&&/\.pdf$/i.test($("#fl").files[0].name))$("#me").innerHTML='<p class="mut">PDF oxunur…</p>';const list=await readList($("#fl").files[0],$("#pt").value);const dp=+$("#dp").value||1;list.forEach(q=>{if(!q.points||q.points===1)q.points=dp});
+      const body={title,subject:$("#sb").value,duration_min:+$("#du").value||30,pass_percent:+$("#pp").value||50,attempts_limit:+$("#al").value||1,audience:$("#au").value,results_mode:"instant"};const pub=$("#pub").checked;m.remove();
+      const ex={id:0,create:async()=>await api("POST","/api/admin/exams",body),after:async(id)=>{if(pub)await api("PUT","/api/admin/exams/"+id,{...body,status:"published"})}};importPreview(ex,list,reload)}
+    catch(x){$("#me").innerHTML=`<div class="err">${esc(x.message)}</div>`;$("#go").disabled=false}}}
 function importQ(e,reload){
   const m=modal(`<h3>Sualları fayldan yüklə</h3><p class="mut">PDF, TXT, HTML və ya JSON faylı seçin. Yükləmədən sonra önbaxış görəcəksiniz, düzgün cavabları yoxlayıb təsdiq edəcəksiniz.</p><label>Fayl</label><input type="file" id="fl" accept=".pdf,.json,.txt,.md,.html,.htm,application/pdf,application/json,text/plain,text/html"><label>Və ya mətni bura yapışdırın</label><textarea id="pt" rows="5" placeholder="1. Sual mətni?&#10;A) variant&#10;B) variant&#10;Cavab: B"></textarea><label>Hər sual üçün bal</label><input id="dp" type="number" step="0.5" value="1"><details style="margin-top:10px"><summary><b>Fayl necə hazırlanmalıdır?</b></summary><pre style="white-space:pre-wrap;background:#f4f6fa;padding:10px;border-radius:10px;font-size:13px">1. 2+2 neçədir?
 A) 3
@@ -329,8 +363,8 @@ function importPreview(e,list,reload){
     $("#il").querySelectorAll("[data-c]").forEach(x=>x.onchange=()=>{const[i,k]=x.dataset.c.split(":").map(Number);const q=list[i];if(q.type==="multi"){x.checked?q.correct.includes(k)||q.correct.push(k):q.correct=q.correct.filter(v=>v!==k)}else q.correct=[k];draw()})}
   draw();$("#cl").onclick=()=>m.remove();
   $("#ad").onclick=async()=>{const bad=list.filter(q=>q.type!=="open"&&!q.correct.length).length;if(bad){$("#me").innerHTML=`<div class="err">${bad} sualda düzgün cavab seçilməyib.</div>`;return}
-    $("#ad").disabled=true;let ok=0;try{for(const q of list){$("#me").innerHTML=`<p class="mut">Əlavə olunur: ${ok+1} / ${list.length}</p>`;await api("POST",`/api/admin/exams/${e.id}/questions`,{type:q.type,text:q.text,options:q.options,correct:q.correct,points:q.points,image_url:q.image_url});ok++}
-      m.remove();reload()}catch(x){$("#me").innerHTML=`<div class="err">${ok} sual əlavə olundu, sonra xəta: ${esc(x.message)}</div>`;list.splice(0,ok);if(ok)setTimeout(()=>{reload()},0);$("#ad").disabled=false;draw()}}
+    $("#ad").disabled=true;let ok=0;try{if(!e.id){const r=await e.create();e.id=r.id}for(const q of list){$("#me").innerHTML=`<p class="mut">Əlavə olunur: ${ok+1} / ${list.length}</p>`;await api("POST",`/api/admin/exams/${e.id}/questions`,{type:q.type,text:q.text,options:q.options,correct:q.correct,points:q.points,image_url:q.image_url});ok++}
+      if(e.after)await e.after(e.id);m.remove();reload()}catch(x){$("#me").innerHTML=`<div class="err">${ok} sual əlavə olundu, sonra xəta: ${esc(x.message)}</div>`;list.splice(0,ok);if(ok)setTimeout(()=>{reload()},0);$("#ad").disabled=false;draw()}}
 }
 
 const TN={single:"Tək seçim",multi:"Çox seçim",tf:"Doğru / Yanlış",open:"Açıq cavab"};
