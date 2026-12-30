@@ -38,13 +38,70 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;ove
 footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}footer a{cursor:pointer;text-decoration:underline}
 .hide{display:none!important}
 @media (prefers-reduced-motion:no-preference){.hero{animation:f .6s}@keyframes f{from{opacity:0;transform:translateY(8px)}}}
+
+/* ===== PREMIUM ===== */
+:root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Noto Serif",Georgia,serif;--gold3:#a8812f;--line:#e4e8f1}
+body{background:radial-gradient(1200px 500px at 50% -120px,#dfe6f5 0,transparent 70%),#f3f5fa}
+header.top{background:linear-gradient(180deg,#0e2447,#0a1a35);border-bottom:1px solid #c9a24a55;box-shadow:0 6px 24px #0b1d3a33}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:17px;letter-spacing:.16em}
+.logo svg{width:30px;height:30px;flex:none}
+.logo small{font-family:system-ui,sans-serif;font-size:9.5px;letter-spacing:.2em;margin-top:1px}
+.logo b{display:block;font-weight:700}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:54px 22px 46px;background:radial-gradient(600px 300px at 80% -10%,#1f3f7a66,transparent 60%),linear-gradient(160deg,#0d2347,#08152c);border:1px solid #c9a24a44;box-shadow:0 20px 50px #0b1d3a44}
+.hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,#ffffff06 0 1px,transparent 1px 22px);pointer-events:none}
+.hero>*{position:relative}
+.hero .mark{width:74px;height:74px;margin:0 auto 14px;display:block;filter:drop-shadow(0 6px 18px #c9a24a55)}
+.hero h1{font-family:var(--serif);font-weight:700;letter-spacing:.14em;background:linear-gradient(180deg,#f6e3a8,#c9a24a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sl{color:#e4c77b;letter-spacing:.22em;font-size:13px;margin:8px 0 14px}
+.hero .by{margin-top:26px;font-family:var(--serif);font-style:italic;color:#aab6d3;font-size:14px}
+.hero .by:before,.hero .by:after{content:"";display:inline-block;width:28px;height:1px;background:#c9a24a88;vertical-align:middle;margin:0 10px}
+.btn{background:linear-gradient(180deg,#e9cd83,#c9a24a);box-shadow:0 4px 14px #c9a24a44,inset 0 1px 0 #fff6;border-radius:12px;transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translateY(1px);box-shadow:0 2px 6px #c9a24a44}
+.btn.o{background:#fff;box-shadow:0 1px 3px #0b1d3a14}.btn.g{background:#ffffff10;box-shadow:none}.btn.d{background:linear-gradient(180deg,#d9503f,#b53325);box-shadow:none}
+.card{border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 28px #0b1d3a0f}
+.grid .card{position:relative;overflow:hidden}.grid .card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#e4c77b,#a8812f)}
+.box.card{border-top:3px solid var(--gold);padding:24px 20px}
+.box h3{font-family:var(--serif);font-size:22px}
+h2{font-family:var(--serif);color:var(--navy)}
+input,select,textarea{border-radius:12px;border:1px solid #cdd5e6;background:#fbfcff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #c9a24a33}
+.tabs button{background:#e8ecf6;transition:background .15s}.tabs button.on{background:linear-gradient(180deg,#14305c,#0b1d3a);box-shadow:0 4px 12px #0b1d3a44}
+table{border:1px solid var(--line);box-shadow:0 6px 20px #0b1d3a0d}
+.code{font-family:var(--serif);background:linear-gradient(160deg,#0d2347,#08152c);border:1px solid #c9a24a66;box-shadow:inset 0 0 30px #c9a24a14}
+.examhead{border:1px solid var(--line);border-top:3px solid var(--gold)}
+.opt{border-radius:14px;transition:border-color .15s,background .15s}
+footer{font-family:var(--serif);letter-spacing:.04em}footer b{color:var(--gold3);font-weight:600}
+/* giriş animasiyası */
+#intro{position:fixed;inset:0;z-index:999;background:radial-gradient(700px 500px at 50% 42%,#16376b 0,#0a1a35 60%,#060f20 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;overflow:hidden;transition:opacity .7s ease,transform .7s ease}
+#intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#intro:before{content:"";position:absolute;inset:-20%;background:conic-gradient(from 0deg at 50% 45%,transparent 0 60%,#c9a24a22 72%,transparent 84%);animation:spin 8s linear infinite;filter:blur(38px);opacity:.8}
+#intro svg{width:132px;height:132px;position:relative;overflow:visible}
+#intro .d1,#intro .d2{fill:none;stroke:#e4c77b;stroke-width:2.2;stroke-linejoin:round;stroke-dasharray:340;stroke-dashoffset:340;animation:draw 1.5s .2s cubic-bezier(.6,.1,.2,1) forwards}
+#intro .d2{stroke-width:1.6;stroke:#c9a24a;stroke-dasharray:240;stroke-dashoffset:240;animation-delay:.7s}
+#intro .d3{fill:#e4c77b;transform-origin:60px 60px;transform:scale(0);animation:pop .6s 1.7s cubic-bezier(.3,1.6,.5,1) forwards}
+#intro .glow{fill:#c9a24a;opacity:0;filter:blur(18px);animation:glow 1.2s 1.6s ease-out forwards}
+#intro .t1{font-family:var(--serif);font-weight:700;font-size:34px;letter-spacing:.5em;margin:26px 0 0 .5em;color:#f2dc9a;opacity:0;animation:tin 1.4s 1.5s ease-out forwards;text-shadow:0 0 24px #c9a24a66}
+#intro .t2{display:flex;align-items:center;gap:12px;margin-top:8px;opacity:0;animation:fade .9s 2.1s ease-out forwards}
+#intro .t2 i{display:block;width:34px;height:1px;background:#c9a24a}
+#intro .t2 span{font-size:13px;letter-spacing:.55em;margin-right:-.55em;color:#c9d3ec;font-weight:600}
+#intro .t3{margin-top:16px;font-size:12.5px;letter-spacing:.22em;color:#e4c77b;opacity:0;animation:fade .9s 2.5s ease-out forwards}
+#intro .by{position:absolute;bottom:9vh;left:0;right:0;text-align:center;opacity:0;animation:fade 1s 2.8s ease-out forwards}
+#intro .by small{display:block;font-size:11px;letter-spacing:.3em;color:#8d9bbd;margin-bottom:6px}
+#intro .by b{font-family:var(--serif);font-style:italic;font-weight:400;font-size:22px;color:#f2dc9a;letter-spacing:.06em}
+#intro .skip{position:absolute;top:16px;right:18px;font-size:12px;color:#8d9bbd;letter-spacing:.1em;opacity:0;animation:fade .6s 1s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes pop{to{transform:scale(1)}}@keyframes glow{0%{opacity:0}40%{opacity:.55}100%{opacity:0}}
+@keyframes tin{from{opacity:0;letter-spacing:.9em;filter:blur(6px)}to{opacity:1;letter-spacing:.5em;filter:blur(0)}}
+@keyframes fade{to{opacity:1}}@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#intro:before{animation:none}#intro *{animation-duration:.01s!important;animation-delay:0s!important}}
 </style></head><body>
-<header class="top"><div class="logo" id="lg" tabindex="0">GASAN ACADEMY<small>Bilik • İnkişaf • Uğur</small></div><div class="sp"></div><span class="who" id="who"></span><button class="btn g s hide" id="out">Çıxış</button></header>
+<div id="intro" role="presentation"><div class="skip">Keç</div><svg viewBox="0 0 120 120"><circle class="glow" cx="60" cy="60" r="34"/><path class="d1" d="M60 8L112 60L60 112L8 60Z"/><path class="d2" d="M60 30L90 60L60 90L30 60Z"/><path class="d3" d="M60 47L73 60L60 73L47 60Z"/></svg><div class="t1">GASAN</div><div class="t2"><i></i><span>ACADEMY</span><i></i></div><div class="t3">Bilik • İnkişaf • Uğur</div><div class="by"><small>HAZIRLAYAN</small><b>Necati Gasan</b></div></div>
+<header class="top"><div class="logo" id="lg" tabindex="0"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8L112 60L60 112L8 60Z" fill="none" stroke="#e4c77b" stroke-width="5" stroke-linejoin="round"/><path d="M60 30L90 60L60 90L30 60Z" fill="none" stroke="#c9a24a" stroke-width="4" stroke-linejoin="round"/><path d="M60 48L72 60L60 72L48 60Z" fill="#e4c77b"/></svg><div><b>GASAN ACADEMY</b><small>Bilik • İnkişaf • Uğur</small></div></div><div class="sp"></div><span class="who" id="who"></span><button class="btn g s hide" id="out">Çıxış</button></header>
 <main id="app"></main>
-<footer>© GASAN ACADEMY · <a onclick="legal('p')">Məxfilik siyasəti</a> · <a onclick="legal('t')">İstifadə şərtləri</a></footer>
+<footer>© GASAN ACADEMY · <b>Necati Gasan</b> · <a onclick="legal('p')">Məxfilik siyasəti</a> · <a onclick="legal('t')">İstifadə şərtləri</a></footer>
 <script>
 // Worker ünvanı (deploydan sonra bura yazılır)
 const API="https://gasan-academy.imanmedia-az.workers.dev";
+const MARK='<svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8L112 60L60 112L8 60Z" fill="none" stroke="#e4c77b" stroke-width="3" stroke-linejoin="round"/><path d="M60 30L90 60L60 90L30 60Z" fill="none" stroke="#c9a24a" stroke-width="2.4" stroke-linejoin="round"/><path d="M60 48L72 60L60 72L48 60Z" fill="#e4c77b"/></svg>';
 const $=s=>document.querySelector(s);const app=$("#app");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let tok=null,user=null;try{tok=localStorage.getItem("ga_t");user=JSON.parse(localStorage.getItem("ga_u")||"null")}catch(e){}
@@ -61,7 +118,7 @@ $("#out").onclick=async()=>{try{await api("POST","/api/logout")}catch(e){}tok=nu
 $("#lg").onclick=()=>user?enter():home();
 let timerH=null;function stopT(){clearInterval(timerH);timerH=null;if(typeof stopC==='function')stopC()}
 function enter(){hdr();stopT();if(!user)return home();user.role==="admin"?adminView("stats"):userView()}
-function home(){hdr();stopT();app.innerHTML=`<div class="hero"><h1>GASAN ACADEMY</h1><p>Bilik • İnkişaf • Uğur</p><p>Müəllimlər və tələbələr üçün onlayn imtahan platforması</p><div class="row"><button class="btn" id="b1">Qeydiyyat</button><button class="btn g" id="b2">Daxil ol</button></div></div>
+function home(){hdr();stopT();app.innerHTML=`<div class="hero">${MARK}<h1>GASAN ACADEMY</h1><div class="sl">Bilik • İnkişaf • Uğur</div><p>Müəllimlər və tələbələr üçün onlayn imtahan platforması</p><div class="row"><button class="btn" id="b1">Qeydiyyat</button><button class="btn g" id="b2">Daxil ol</button></div><div class="by">Necati Gasan</div></div>
 <div class="grid"><div class="card"><h3>Onlayn imtahan</h3><p class="mut">Taymerlə, avtomatik yadda saxlama ilə təhlükəsiz imtahan.</p></div><div class="card"><h3>Dəqiq nəticə</h3><p class="mut">Test sualları avtomatik, açıq suallar administrator tərəfindən yoxlanılır.</p></div><div class="card"><h3>Şəxsi kod ilə giriş</h3><p class="mut">Ad və soyadla qeydiyyatdan sonra sizə şəxsi istifadə kodu verilir.</p></div></div>
 <p class="mut" style="text-align:center;margin-top:24px"><a href="#" id="adm">Administrator girişi</a></p>`;
 $("#b1").onclick=reg;$("#b2").onclick=login;$("#adm").onclick=e=>{e.preventDefault();adminLogin()}}
@@ -156,9 +213,110 @@ $("#au").value=e.audience;$("#rm").value=e.results_mode;if(e.id)$("#st").value=e
 if(e.id)$("#dl").onclick=async()=>{if(!confirm("İmtahan, suallar və nəticələr silinəcək. Əminsiniz?"))return;await api("DELETE","/api/admin/exams/"+e.id);m.remove();aExams()};
 $("#sv").onclick=async()=>{const b={title:$("#t").value,description:$("#d").value,subject:$("#sb").value,duration_min:+$("#du").value,pass_percent:+$("#pp").value,attempts_limit:+$("#al").value,start_at:fromInput($("#sa").value),end_at:fromInput($("#ea").value),audience:$("#au").value,results_mode:$("#rm").value,status:e.id?$("#st").value:"draft"};
 try{if(e.id)await api("PUT","/api/admin/exams/"+e.id,b);else await api("POST","/api/admin/exams",b);m.remove();aExams()}catch(x){$("#me").innerHTML=`<div class="err">${esc(x.message)}</div>`}}}
+// ===== FAYLDAN SUAL TANIMA =====
+function parseQuestions(raw){
+  const L=String(raw||"").replace(/\r/g,"").replace(/\u00a0/g," ").split("\n").map(x=>x.replace(/\s+$/,""));
+  const qs=[];let cur=null,inKey=false;const key={};
+  const reQ=/^\s*(?:Sual\s*)?(\d{1,3})\s*[.)\-:]\s+(\S.*)$/i;
+  const reO=/^\s*(\*?)\s*\(?([A-Ha-h])\s*[).:\-]\s*(\S.*)$/;
+  const reA=/^\s*(?:düzgün\s+cavab|doğru\s+cavab|cavab|correct\s+answer|answer|ans)\s*[:\-–=]\s*(.+)$/i;
+  const reKH=/^\s*(?:cavablar|cavab\s+açarı|açar|answers?|answer\s+key|key)\s*:?\s*$/i;
+  const L2I=c=>c.toUpperCase().charCodeAt(0)-65;
+  const letters=s=>{const m=String(s).toUpperCase().match(/[A-H]/g);return m?[...new Set(m.map(c=>c.charCodeAt(0)-65))].sort():[]};
+  const push=()=>{if(cur){cur.text=cur.text.trim();if(cur.text||cur.options.length)qs.push(cur)}cur=null};
+  for(let raw1 of L){const line=raw1.trim();if(!line)continue;
+    if(reKH.test(line)){push();inKey=true;continue}
+    if(inKey){const re=/(\d{1,3})\s*[.)\-:–=]?\s*([A-Ha-h](?:\s*[,;+&]?\s*[A-Ha-h])*)\b/g;let m,found=false;while((m=re.exec(line))){key[+m[1]]=letters(m[2]);found=true}if(found)continue}
+    let m;
+    if(cur&&(m=line.match(reA))){cur.ans=letters(m[1]);cur.ansText=m[1];continue}
+    if(m=line.match(reO)){if(!cur)cur={n:null,text:"",options:[],mark:[],ans:null};
+      // variantlar ardıcıl olmalıdır: A,B,C...
+      if(L2I(m[2])===cur.options.length){let t=m[3].trim(),mk=!!m[1];if(/^\*\s*/.test(t)){mk=true;t=t.replace(/^\*\s*/,"")}if(/\s*(?:✓|✔|\(\+\)|\[x\])\s*$/i.test(t)){mk=true;t=t.replace(/\s*(?:✓|✔|\(\+\)|\[x\])\s*$/i,"")}
+        cur.options.push(t);if(mk)cur.mark.push(cur.options.length-1);continue}}
+    if(m=line.match(reQ)){if(!(cur&&cur.options.length===0&&cur.text===""&&false)){push();cur={n:+m[1],text:m[2],options:[],mark:[],ans:null};continue}}
+    if(cur){if(cur.options.length)cur.options[cur.options.length-1]+=" "+line;else cur.text+=(cur.text?"\n":"")+line}
+  }
+  push();
+  return qs.map((q,i)=>{
+    let ans=q.mark.length?q.mark:(q.ans&&q.ans.length?q.ans:(key[q.n]||key[i+1]||[]));
+    ans=ans.filter(k=>k<q.options.length);
+    let type="single",opts=q.options;
+    if(!opts.length)type="open";
+    else if(opts.length===2&&opts.every(o=>/^(doğru|yanlış|düz|səhv|true|false)$/i.test(o.replace(/[.!]/g,"").trim()))){type="tf";opts=["Doğru","Yanlış"];ans=ans.length?[/^(doğru|düz|true)$/i.test(q.options[ans[0]].replace(/[.!]/g,"").trim())?0:1]:[]}
+    else if(ans.length>1)type="multi";
+    return{type,text:q.text,options:opts,correct:ans,points:1,image_url:""}
+  })
+}
+function normalizeJsonQuestions(txt){
+  let d=JSON.parse(txt);if(d&&d.questions)d=d.questions;if(!Array.isArray(d))throw new Error("JSON massiv olmalıdır");
+  return d.map(x=>{const opts=Array.isArray(x.options)?x.options.map(String):[];let c=x.correct!=null?x.correct:(x.answer!=null?x.answer:[]);if(!Array.isArray(c))c=[c];
+    c=c.map(v=>typeof v==="string"&&/^[A-Ha-h]$/.test(v.trim())?v.trim().toUpperCase().charCodeAt(0)-65:Number(v)).filter(Number.isInteger);
+    let type=["single","multi","tf","open"].includes(x.type)?x.type:(opts.length?(c.length>1?"multi":"single"):"open");
+    return{type,text:String(x.text||x.question||""),options:type==="tf"?["Doğru","Yanlış"]:opts,correct:c,points:+x.points||1,image_url:x.image_url||""}})
+}
+
+// ===== FAYLDAN YÜKLƏ =====
+async function pdfText(file){
+  if(!window.pdfjsLib){await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";sc.onload=ok;sc.onerror=()=>no(new Error("PDF oxuyucusu yüklənmədi. İnternetinizi yoxlayın."));document.head.appendChild(sc)});
+    const w=await (await fetch("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js")).text();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w],{type:"text/javascript"}))}
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let out="";
+  for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();let lastY=null,line="";
+    for(const it of tc.items){const y=Math.round(it.transform[5]);if(lastY!==null&&Math.abs(y-lastY)>3){out+=line+"\n";line=""}line+=it.str+(it.hasEOL?"\n":"");lastY=y}
+    out+=line+"\n"}
+  return out}
+function htmlText(h){const d=new DOMParser().parseFromString(h,"text/html");d.querySelectorAll("script,style").forEach(x=>x.remove());d.querySelectorAll("br").forEach(x=>x.replaceWith("\n"));d.querySelectorAll("p,div,li,tr,h1,h2,h3,h4,h5,h6").forEach(x=>x.append("\n"));return d.body.textContent}
+function importQ(e,reload){
+  const m=modal(`<h3>Sualları fayldan yüklə</h3><p class="mut">PDF, TXT, HTML və ya JSON faylı seçin. Yükləmədən sonra önbaxış görəcəksiniz, düzgün cavabları yoxlayıb təsdiq edəcəksiniz.</p><label>Fayl</label><input type="file" id="fl" accept=".pdf,.json,.txt,.md,.html,.htm,application/pdf,application/json,text/plain,text/html"><label>Və ya mətni bura yapışdırın</label><textarea id="pt" rows="5" placeholder="1. Sual mətni?&#10;A) variant&#10;B) variant&#10;Cavab: B"></textarea><label>Hər sual üçün bal</label><input id="dp" type="number" step="0.5" value="1"><details style="margin-top:10px"><summary><b>Fayl necə hazırlanmalıdır?</b></summary><pre style="white-space:pre-wrap;background:#f4f6fa;padding:10px;border-radius:10px;font-size:13px">1. 2+2 neçədir?
+A) 3
+B) 4
+C) 5
+Cavab: B
+
+2. Sadə ədədləri seçin:
+A) 2
+B) 3
+C) 4
+Cavab: A, B
+
+3. Yer yumrudur.
+A) Doğru
+B) Yanlış
+Cavab: A
+
+4. İzah edin: ... (variantsız = açıq sual)
+
+İstəsəniz cavabları sonda yaza bilərsiniz:
+Cavablar
+1-B
+2-A</pre><p class="mut">Cavab yazılmayan suallarda düzgün variantı önbaxışda özünüz seçəcəksiniz. Düzgün variantı * ilə də işarələyə bilərsiniz (*B) variant).</p></details><div id="me"></div><div class="row2" style="margin-top:12px"><button class="btn" id="go">Tanı</button><button class="btn o" id="cl">Bağla</button></div>`);
+  $("#cl").onclick=()=>m.remove();
+  $("#go").onclick=async()=>{const f=$("#fl").files[0];let t=$("#pt").value;$("#me").innerHTML="";$("#go").disabled=true;
+    try{let list;if(f){const n=f.name.toLowerCase();if(n.endsWith(".pdf")){$("#me").innerHTML='<p class="mut">PDF oxunur…</p>';t=await pdfText(f);list=parseQuestions(t)}else if(n.endsWith(".json"))list=normalizeJsonQuestions(await f.text());else{t=await f.text();if(/\.html?$/.test(n))t=htmlText(t);list=parseQuestions(t)}}
+      else if(t.trim()){list=t.trim().startsWith("[")||t.trim().startsWith("{")?normalizeJsonQuestions(t):parseQuestions(t)}else throw new Error("Fayl seçin və ya mətn yapışdırın.");
+      if(!list.length)throw new Error("Sual tapılmadı. Format nümunəsinə baxın: sual nömrəsi, variantlar A) B) C), cavab sətri.");
+      const dp=+$("#dp").value||1;list.forEach(q=>{if(!q.points||q.points===1)q.points=dp});m.remove();importPreview(e,list,reload)}
+    catch(x){$("#me").innerHTML=`<div class="err">${esc(x.message)}</div>`;$("#go").disabled=false}}
+}
+function importPreview(e,list,reload){
+  const m=modal(`<h3>Önbaxış: ${list.length} sual tapıldı</h3><div id="il"></div><div id="me"></div><div class="row2" style="margin-top:12px"><button class="btn" id="ad">Hamısını imtahana əlavə et</button><button class="btn o" id="cl">Ləğv et</button></div>`);
+  const TN2={single:"Tək seçim",multi:"Çox seçim",tf:"Doğru/Yanlış",open:"Açıq cavab"};
+  function draw(){let bad=0;$("#il").innerHTML=list.map((q,i)=>{const miss=q.type!=="open"&&!q.correct.length;if(miss)bad++;
+    return`<div class="card" style="margin-bottom:10px;background:#f8f9fc;${miss?"outline:2px solid #c0392b":""}"><div class="row2"><b>${i+1}.</b><select data-t="${i}" style="width:auto">${Object.entries(TN2).map(([k,v])=>`<option value="${k}" ${q.type===k?"selected":""}>${v}</option>`).join("")}</select><span class="sp" style="flex:1"></span><input data-p="${i}" type="number" step="0.5" value="${q.points}" style="width:70px" aria-label="Bal"><button class="btn d s" data-x="${i}">Sil</button></div><textarea data-q="${i}" rows="2" style="margin-top:6px">${esc(q.text)}</textarea>${q.type==="open"?'<p class="mut">Variantsız, əl ilə yoxlanacaq.</p>':q.options.map((o,k)=>`<div class="row2" style="margin:3px 0"><input type="${q.type==="multi"?"checkbox":"radio"}" name="c${i}" style="width:auto" data-c="${i}:${k}" ${q.correct.includes(k)?"checked":""}><span style="flex:1">${esc(o)}</span></div>`).join("")}${miss?'<div class="err">Düzgün cavabı seçin.</div>':""}</div>`}).join("");
+    $("#ad").disabled=!list.length;$("#ad").textContent=`Hamısını imtahana əlavə et (${list.length})`;
+    $("#il").querySelectorAll("[data-t]").forEach(x=>x.onchange=()=>{const q=list[+x.dataset.t];q.type=x.value;if(q.type==="tf"){q.options=["Doğru","Yanlış"];q.correct=q.correct.slice(0,1).filter(k=>k<2)}else if(q.type==="open"){q.options=[];q.correct=[]}else if(q.type==="single")q.correct=q.correct.slice(0,1);draw()});
+    $("#il").querySelectorAll("[data-q]").forEach(x=>x.oninput=()=>list[+x.dataset.q].text=x.value);
+    $("#il").querySelectorAll("[data-p]").forEach(x=>x.oninput=()=>list[+x.dataset.p].points=+x.value||1);
+    $("#il").querySelectorAll("[data-x]").forEach(x=>x.onclick=()=>{list.splice(+x.dataset.x,1);draw()});
+    $("#il").querySelectorAll("[data-c]").forEach(x=>x.onchange=()=>{const[i,k]=x.dataset.c.split(":").map(Number);const q=list[i];if(q.type==="multi"){x.checked?q.correct.includes(k)||q.correct.push(k):q.correct=q.correct.filter(v=>v!==k)}else q.correct=[k];draw()})}
+  draw();$("#cl").onclick=()=>m.remove();
+  $("#ad").onclick=async()=>{const bad=list.filter(q=>q.type!=="open"&&!q.correct.length).length;if(bad){$("#me").innerHTML=`<div class="err">${bad} sualda düzgün cavab seçilməyib.</div>`;return}
+    $("#ad").disabled=true;let ok=0;try{for(const q of list){$("#me").innerHTML=`<p class="mut">Əlavə olunur: ${ok+1} / ${list.length}</p>`;await api("POST",`/api/admin/exams/${e.id}/questions`,{type:q.type,text:q.text,options:q.options,correct:q.correct,points:q.points,image_url:q.image_url});ok++}
+      m.remove();reload()}catch(x){$("#me").innerHTML=`<div class="err">${ok} sual əlavə olundu, sonra xəta: ${esc(x.message)}</div>`;list.splice(0,ok);if(ok)setTimeout(()=>{reload()},0);$("#ad").disabled=false;draw()}}
+}
+
 const TN={single:"Tək seçim",multi:"Çox seçim",tf:"Doğru / Yanlış",open:"Açıq cavab"};
-async function aQuestions(e){try{const r=await api("GET",`/api/admin/exams/${e.id}/questions`);$("#v").innerHTML=`<button class="btn o s" id="bk">← İmtahanlar</button> <b>${esc(e.title)}</b> · <button class="btn s" id="nq">+ Sual əlavə et</button><div style="margin-top:10px">${r.questions.map((q,k)=>`<div class="card" style="margin-bottom:10px"><div class="mut">${k+1}. ${TN[q.type]} · ${q.points} bal</div><p style="white-space:pre-wrap;margin:6px 0">${esc(q.text)}</p>${q.options.map((o,i)=>`<div class="${q.correct.includes(i)?"pill ok":"mut"}" style="display:block;margin:2px 0">${q.correct.includes(i)?"✓ ":""}${esc(o)}</div>`).join("")}<div class="row2" style="margin-top:8px"><button class="btn o s" data-a="e" data-i="${k}">Redaktə</button><button class="btn d s" data-a="d" data-i="${k}">Sil</button></div></div>`).join("")||'<div class="card mut">Sual yoxdur.</div>'}</div>`;
-$("#bk").onclick=aExams;$("#nq").onclick=()=>qForm(e,null);$("#v").querySelectorAll("button[data-a]").forEach(b=>b.onclick=async()=>{const q=r.questions[+b.dataset.i];if(b.dataset.a==="e")qForm(e,q);else if(confirm("Sual silinsin?")){await api("DELETE",`/api/admin/exams/${e.id}/questions?qid=${q.id}`);aQuestions(e)}})}catch(x){bad(x)}}
+async function aQuestions(e){try{const r=await api("GET",`/api/admin/exams/${e.id}/questions`);$("#v").innerHTML=`<button class="btn o s" id="bk">← İmtahanlar</button> <b>${esc(e.title)}</b> · <button class="btn s" id="nq">+ Sual əlavə et</button> <button class="btn s" id="iq">Fayldan yüklə</button><div style="margin-top:10px">${r.questions.map((q,k)=>`<div class="card" style="margin-bottom:10px"><div class="mut">${k+1}. ${TN[q.type]} · ${q.points} bal</div><p style="white-space:pre-wrap;margin:6px 0">${esc(q.text)}</p>${q.options.map((o,i)=>`<div class="${q.correct.includes(i)?"pill ok":"mut"}" style="display:block;margin:2px 0">${q.correct.includes(i)?"✓ ":""}${esc(o)}</div>`).join("")}<div class="row2" style="margin-top:8px"><button class="btn o s" data-a="e" data-i="${k}">Redaktə</button><button class="btn d s" data-a="d" data-i="${k}">Sil</button></div></div>`).join("")||'<div class="card mut">Sual yoxdur.</div>'}</div>`;
+$("#bk").onclick=aExams;$("#nq").onclick=()=>qForm(e,null);$("#iq").onclick=()=>importQ(e,()=>aQuestions(e));$("#v").querySelectorAll("button[data-a]").forEach(b=>b.onclick=async()=>{const q=r.questions[+b.dataset.i];if(b.dataset.a==="e")qForm(e,q);else if(confirm("Sual silinsin?")){await api("DELETE",`/api/admin/exams/${e.id}/questions?qid=${q.id}`);aQuestions(e)}})}catch(x){bad(x)}}
 function qForm(e,q){q=q||{type:"single",text:"",options:["","","",""],correct:[],points:1,image_url:""};const m=modal(`<h3>${q.id?"Sualı redaktə et":"Yeni sual"}</h3><label>Növ</label><select id="ty"><option value="single">Tək seçim</option><option value="multi">Çox seçim</option><option value="tf">Doğru / Yanlış</option><option value="open">Açıq cavab (əl ilə yoxlanır)</option></select><label>Sual mətni</label><textarea id="tx" rows="3">${esc(q.text)}</textarea><label>Şəkil ünvanı (https://…, istəyə görə)</label><input id="im" value="${esc(q.image_url)}"><label>Bal</label><input id="pt" type="number" step="0.5" value="${q.points}"><div id="op"></div><div id="me"></div><div class="row2" style="margin-top:12px"><button class="btn" id="sv">Yadda saxla</button><button class="btn o" id="cl">Bağla</button></div>`);
 let opts=[...q.options],cor=[...q.correct];if(q.type!=="tf"&&q.type!=="open"&&opts.length<2)opts=["",""];
 $("#ty").value=q.type;$("#cl").onclick=()=>m.remove();
@@ -180,5 +338,6 @@ $("#sg").onclick=async()=>{const grades=[...$("#v").querySelectorAll("input[data
 $("#pb").onclick=async()=>{await api("POST",`/api/admin/attempts/${id}/publish`,{published:!a.published});aGrade(e,id)}}catch(x){bad(x)}}
 
 function legal(k){const m=modal(k==="p"?`<h3>Məxfilik siyasəti</h3><p>Platforma yalnız ad, soyad, rol, şəxsi kod və imtahan nəticələrinizi saxlayır. Məlumatlar yalnız imtahan keçirmək və nəticələri göstərmək üçün istifadə olunur və üçüncü tərəflərə verilmir. Hesabınızın və məlumatlarınızın silinməsini administratordan xahiş edə bilərsiniz.</p>`:`<h3>İstifadə şərtləri</h3><p>Şəxsi kodunuzu başqasına verməyin. İmtahan zamanı kənar yardımdan istifadə etmək qadağandır. Administrator qaydanı pozan hesabı dayandıra bilər. GASAN ACADEMY sertifikatları dövlət akkreditasiyası iddiasında deyil.</p>`+`<button class="btn" id="x" style="margin-top:10px">Bağla</button>`);if(k==="p")m.querySelector(".card").insertAdjacentHTML("beforeend",`<button class="btn" id="x" style="margin-top:10px">Bağla</button>`);m.querySelector("#x").onclick=()=>m.remove()}
+(function(){const el=document.getElementById("intro");if(!el)return;let done=false;const end=()=>{if(done)return;done=true;el.classList.add("out");setTimeout(()=>el.remove(),800)};el.addEventListener("click",end);setTimeout(end,4400)})();
 if(user&&tok)api("GET","/api/me").then(r=>{user=r.user;save();enter()}).catch(()=>{tok=null;user=null;save();home()});else home();
 </script></body></html>
