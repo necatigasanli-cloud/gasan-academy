@@ -10,6 +10,9 @@ const SCHEMA = [
 `CREATE INDEX IF NOT EXISTS a_exam ON attempts(exam_id)`,
 `CREATE TABLE IF NOT EXISTS answers(attempt_id INTEGER NOT NULL, question_id INTEGER NOT NULL, answer TEXT NOT NULL DEFAULT 'null', points REAL, feedback TEXT DEFAULT '', PRIMARY KEY(attempt_id, question_id))`,
 `CREATE TABLE IF NOT EXISTS logs(id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, detail TEXT DEFAULT '')`,
+`CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, from_admin INTEGER NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL, seen INTEGER NOT NULL DEFAULT 0)`,
+`CREATE INDEX IF NOT EXISTS m_user ON messages(user_id)`,
+`CREATE TABLE IF NOT EXISTS requests(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, surname TEXT NOT NULL, contact TEXT DEFAULT '', text TEXT DEFAULT '', at INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0)`,
 `CREATE TABLE IF NOT EXISTS fails(ip TEXT NOT NULL, at INTEGER NOT NULL)`,
 ];
 let ready = false;
@@ -107,6 +110,15 @@ export default {
         await addFail(env, ip); // qeydiyyat sürətini də məhdudlaşdır
         return J({ code, name, surname, role });
       }
+      if (p === "/api/forgot" && m === "POST") {
+        const b = await body(req); const name = clean(b.name, 40), surname = clean(b.surname, 40), contact = clean(b.contact, 80), text = clean(b.text, 500);
+        if (name.length < 2 || surname.length < 2) return E("Ad və soyadı yazın.");
+        if (contact.length < 5) return E("Sizinlə əlaqə üçün telefon nömrəsi və ya e-poçt yazın.");
+        if (await tooMany(env, ip)) return E("Çox cəhd edildi. Bir az sonra yenidən yoxlayın.", 429);
+        await addFail(env, ip);
+        await env.DB.prepare("INSERT INTO requests(name,surname,contact,text,at) VALUES(?,?,?,?,?)").bind(name, surname, contact, text, now()).run();
+        return J({ ok: true });
+      }
       if (p === "/api/login" && m === "POST") {
         const b = await body(req); const code = clean(b.code, 30).toUpperCase().replace(/\s+/g, "");
         if (await tooMany(env, ip)) return E("Çox səhv cəhd. 10 dəqiqə sonra yenidən yoxlayın.", 429);
@@ -138,6 +150,7 @@ export default {
           const c = async (q) => (await env.DB.prepare(q).first()).c;
           return J({ users: await c("SELECT COUNT(*) c FROM users"), teachers: await c("SELECT COUNT(*) c FROM users WHERE role='teacher'"), students: await c("SELECT COUNT(*) c FROM users WHERE role='student'"),
             exams: await c("SELECT COUNT(*) c FROM exams"), published: await c("SELECT COUNT(*) c FROM exams WHERE status='published'"), attempts: await c("SELECT COUNT(*) c FROM attempts WHERE status!='in_progress'"), pending: await c("SELECT COUNT(*) c FROM attempts WHERE status='pending_grading'"),
+            unread: await c("SELECT COUNT(*) c FROM messages WHERE from_admin=0 AND seen=0"), requests: await c("SELECT COUNT(*) c FROM requests WHERE done=0"),
             logs: (await env.DB.prepare("SELECT at,action,detail FROM logs ORDER BY id DESC LIMIT 8").all()).results });
         }
         if (seg[0] === "users") {
@@ -210,6 +223,19 @@ export default {
           if (m === "POST" && seg[2] === "publish") { await env.DB.prepare("UPDATE attempts SET published=? WHERE id=? AND status!='in_progress' AND status!='pending_grading'").bind(b.published === false ? 0 : 1, id).run(); await log(env, "admin", "attempt.publish", "#" + id); return J({ ok: true }); }
         }
         if (seg[0] === "publish-exam" && m === "POST") { await env.DB.prepare("UPDATE attempts SET published=1 WHERE exam_id=? AND status='graded'").bind(+seg[1]).run(); await log(env, "admin", "exam.publish_results", "#" + seg[1]); return J({ ok: true }); }
+        if (seg[0] === "chats") {
+          if (!seg[1]) return J({ chats: (await env.DB.prepare("SELECT u.id,u.name,u.surname,u.role,(SELECT text FROM messages WHERE user_id=u.id ORDER BY id DESC LIMIT 1) last,(SELECT at FROM messages WHERE user_id=u.id ORDER BY id DESC LIMIT 1) last_at,(SELECT COUNT(*) FROM messages WHERE user_id=u.id AND from_admin=0 AND seen=0) unread FROM users u WHERE EXISTS(SELECT 1 FROM messages WHERE user_id=u.id) ORDER BY last_at DESC").all()).results });
+          const uid = +seg[1];
+          if (m === "GET") { await env.DB.prepare("UPDATE messages SET seen=1 WHERE user_id=? AND from_admin=0").bind(uid).run(); return J({ messages: (await env.DB.prepare("SELECT id,from_admin,text,at FROM messages WHERE user_id=? ORDER BY id").bind(uid).all()).results }); }
+          if (m === "POST") { const t = clean(b.text, 1000); if (!t) return E("Mesaj yazın."); const u = await env.DB.prepare("SELECT id FROM users WHERE id=?").bind(uid).first(); if (!u) return E("İstifadəçi tapılmadı.", 404); await env.DB.prepare("INSERT INTO messages(user_id,from_admin,text,at,seen) VALUES(?,1,?,?,0)").bind(uid, t, now()).run(); return J({ ok: true }); }
+        }
+        if (seg[0] === "requests") {
+          if (m === "GET") { const rows = (await env.DB.prepare("SELECT * FROM requests ORDER BY done,id DESC LIMIT 100").all()).results; for (const r of rows) { const u = await env.DB.prepare("SELECT id,role,active FROM users WHERE nkey=?").bind(nk(r.name, r.surname)).first(); r.user_id = u ? u.id : null; r.role = u ? u.role : null; } return J({ requests: rows }); }
+          if (m === "POST" && seg[1]) { const r = await env.DB.prepare("SELECT * FROM requests WHERE id=?").bind(+seg[1]).first(); if (!r) return E("Tapılmadı.", 404); let code = null;
+            if (b.newcode) { const u = await env.DB.prepare("SELECT id FROM users WHERE nkey=?").bind(nk(r.name, r.surname)).first(); if (!u) return E("Bu ad və soyadla istifadəçi tapılmadı."); code = mkCode(); await env.DB.prepare("UPDATE users SET code=? WHERE id=?").bind(code, u.id).run(); await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(u.id).run(); await log(env, "admin", "request.newcode", r.name + " " + r.surname); }
+            await env.DB.prepare("UPDATE requests SET done=1 WHERE id=?").bind(r.id).run(); return J({ ok: true, code }); }
+          if (m === "DELETE" && seg[1]) { await env.DB.prepare("DELETE FROM requests WHERE id=?").bind(+seg[1]).run(); return J({ ok: true }); }
+        }
         if (seg[0] === "logs") return J({ logs: (await env.DB.prepare("SELECT at,actor,action,detail FROM logs ORDER BY id DESC LIMIT 100").all()).results });
         return E("Tapılmadı.", 404);
       }
@@ -253,6 +279,11 @@ export default {
         }
         const done = await finalize(env, at); const ex = await env.DB.prepare("SELECT title,pass_percent FROM exams WHERE id=?").bind(at.exam_id).first(); return J({ result: resultView(done, ex) });
       }
+      if (p === "/api/chat" && m === "GET") { await env.DB.prepare("UPDATE messages SET seen=1 WHERE user_id=? AND from_admin=1").bind(me.id).run(); return J({ messages: (await env.DB.prepare("SELECT id,from_admin,text,at FROM messages WHERE user_id=? ORDER BY id").bind(me.id).all()).results }); }
+      if (p === "/api/chat/unread" && m === "GET") return J({ n: (await env.DB.prepare("SELECT COUNT(*) c FROM messages WHERE user_id=? AND from_admin=1 AND seen=0").bind(me.id).first()).c });
+      if (p === "/api/chat" && m === "POST") { const b = await body(req); const t = clean(b.text, 1000); if (!t) return E("Mesaj yazın.");
+        const c = (await env.DB.prepare("SELECT COUNT(*) c FROM messages WHERE user_id=? AND from_admin=0 AND at>?").bind(me.id, now() - 60000).first()).c; if (c >= 10) return E("Çox tez göndərirsiniz. Bir az gözləyin.", 429);
+        await env.DB.prepare("INSERT INTO messages(user_id,from_admin,text,at,seen) VALUES(?,0,?,?,0)").bind(me.id, t, now()).run(); return J({ ok: true }); }
       if (p === "/api/attempts" && m === "GET") {
         const rows = (await env.DB.prepare("SELECT a.*, e.title, e.pass_percent FROM attempts a JOIN exams e ON e.id=a.exam_id WHERE a.user_id=? AND a.status!='in_progress' ORDER BY a.id DESC").bind(me.id).all()).results;
         return J({ attempts: rows.map(r => resultView(r, { title: r.title, pass_percent: r.pass_percent })) });
