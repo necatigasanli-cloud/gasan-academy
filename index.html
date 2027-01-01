@@ -497,10 +497,10 @@ function supChat(){const CH=["İmtahan haqqında sual","Nəticəmlə bağlı sua
   $("#ss").onclick=send;$("#st").onkeydown=e=>{if(e.key==="Enter")send()};$("#ch").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("#st").value=b.textContent+": ";$("#st").focus()});
   load();clearInterval(supH);supH=setInterval(load,6000)}
 supBtn();supUnread();
-(function(){const el=document.getElementById("intro");if(!el){document.body.classList.add("go");return}const v=document.getElementById("iv"),go=document.getElementById("igo");let done=false;const end=()=>{if(done)return;done=true;v.pause();document.body.classList.add("go");el.classList.add("out");setTimeout(()=>el.remove(),800)};
+(function(){const el=document.getElementById("intro");if(!el){document.body.classList.add("go");return}const v=document.getElementById("iv"),go=document.getElementById("igo");let done=false;const end=()=>{if(done)return;done=true;try{AndroidBridge.fs(false)}catch(e){}v.pause();document.body.classList.add("go");el.classList.add("out");setTimeout(()=>el.remove(),800)};
 v.addEventListener("ended",end);v.addEventListener("playing",()=>v.classList.add("on"));document.getElementById("iskip").onclick=end;
 const sound=e=>{if(done||(e&&e.target.id==="iskip"))return;v.muted=false;v.volume=1;v.play().catch(()=>{});if(el.requestFullscreen&&!document.fullscreenElement)el.requestFullscreen().catch(()=>{})};el.addEventListener("click",sound);
 const start=()=>{v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})};
 v.addEventListener("error",()=>{go.hidden=false;go.textContent="Video açılmadı, davam et";go.onclick=end});start()})();
 if(user&&tok)api("GET","/api/me").then(r=>{user=r.user;save();enter()}).catch(()=>{tok=null;user=null;save();home()});else home();
-</script><style>.sh-h .av img{width:40px!important;height:40px!important;object-fit:contain}img.mark{width:44px!important;height:auto!important;-webkit-mask-image:none!important;mask-image:none!important;flex:none}.hero img.mark{width:200px!important}</style></body></html>
+</script><style>.sh-h .av img{width:40px!important;height:40px!important;object-fit:contain}img.mark{width:44px!important;height:auto!important;-webkit-mask-image:none!important;mask-image:none!important;flex:none}.hero img.mark{width:200px!important}header.top{z-index:auto!important}#dove{z-index:0!important}main{position:relative;z-index:1}</style></body></html>
