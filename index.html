@@ -265,7 +265,7 @@ app.innerHTML=`<div class="examhead"><div class="ti">🧮<div><b>${esc(X.title)}
 <div class="exbtn"><button class="btn o" id="pv" ${X.i===0?"disabled":""}>‹ Əvvəlki</button><button class="btn" id="nx" ${X.i===X.qs.length-1?"disabled":""}>Növbəti ›</button><button class="btn" id="fin">✓ İmtahanı bitir</button></div>`;
 const o=$("#o");
 if(q.type==="open"){o.innerHTML=`<textarea id="ta" rows="7" placeholder="Cavabınızı yazın"></textarea>`;const ta=$("#ta");ta.value=X.ans[q.id]||"";let h;ta.oninput=()=>{X.ans[q.id]=ta.value;clearTimeout(h);h=setTimeout(()=>save1(q),800)};ta.onblur=()=>save1(q)}
-else{const multi=q.type==="multi";o.innerHTML=q.options.map((t,k)=>{const a=X.ans[q.id];const on=multi?(a||[]).includes(k):a===k;return`<label class="opt ${on?"on":""}"><input type="${multi?"checkbox":"radio"}" name="q" ${on?"checked":""} data-k="${k}"><span>${esc(t)}</span></label>`}).join("")+(multi?`<p class="mut">Bir neçə düzgün cavab ola bilər.</p>`:"");
+else{const multi=q.type==="multi";o.innerHTML=q.options.map((t,k)=>{const a=X.ans[q.id];const on=multi?(a||[]).includes(k):a===k;return`<label class="opt ${on?"on":""}"><input type="${multi?"checkbox":"radio"}" name="q" ${on?"checked":""} data-k="${k}"><b class="ltr">${"ABCDEFGHIJ"[k]||k+1}</b><span>${esc(t)}</span></label>`}).join("")+(multi?`<p class="mut">Bir neçə düzgün cavab ola bilər.</p>`:"");
 o.querySelectorAll("input").forEach(inp=>inp.onchange=()=>{const k=+inp.dataset.k;if(multi){const a=new Set(X.ans[q.id]||[]);inp.checked?a.add(k):a.delete(k);X.ans[q.id]=[...a].sort()}else X.ans[q.id]=k;save1(q);renderQ()})}
 app.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{X.i=+b.dataset.k;renderQ()});$("#pv").onclick=()=>{X.i--;renderQ()};$("#nx").onclick=()=>{X.i++;renderQ()};$("#fin").onclick=review;tick()}
 async function save1(q,retry){try{await api("POST",`/api/attempts/${X.aid}/answer`,{qid:q.id,answer:X.ans[q.id]==null?null:X.ans[q.id]});const s=$("#sv");if(s)s.textContent="Yadda saxlanıldı"}catch(e){const s=$("#sv");if(s)s.textContent="Yadda saxlanmadı — internetinizi yoxlayın";if(!retry)setTimeout(()=>save1(q,true),3000)}}
@@ -497,10 +497,125 @@ function supChat(){const CH=["İmtahan haqqında sual","Nəticəmlə bağlı sua
   $("#ss").onclick=send;$("#st").onkeydown=e=>{if(e.key==="Enter")send()};$("#ch").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("#st").value=b.textContent+": ";$("#st").focus()});
   load();clearInterval(supH);supH=setInterval(load,6000)}
 supBtn();supUnread();
-(function(){const el=document.getElementById("intro");if(!el){document.body.classList.add("go");return}const v=document.getElementById("iv"),go=document.getElementById("igo");let done=false;const end=()=>{if(done)return;done=true;try{AndroidBridge.fs(false)}catch(e){}v.pause();document.body.classList.add("go");el.classList.add("out");setTimeout(()=>el.remove(),800)};
+(function(){const el=document.getElementById("intro");if(!el){document.body.classList.add("go");return}const v=document.getElementById("iv"),go=document.getElementById("igo");let done=false;const end=()=>{if(done)return;done=true;v.pause();v.style.filter="none";el.style.transition="opacity .4s ease";el.style.transform="none";el.classList.add("out");el.style.transform="none";setTimeout(()=>{try{AndroidBridge.fs(false)}catch(e){}el.remove();setTimeout(()=>document.body.classList.add("go"),280)},450)};
 v.addEventListener("ended",end);v.addEventListener("playing",()=>v.classList.add("on"));document.getElementById("iskip").onclick=end;
 const sound=e=>{if(done||(e&&e.target.id==="iskip"))return;v.muted=false;v.volume=1;v.play().catch(()=>{});if(el.requestFullscreen&&!document.fullscreenElement)el.requestFullscreen().catch(()=>{})};el.addEventListener("click",sound);
 const start=()=>{v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})};
 v.addEventListener("error",()=>{go.hidden=false;go.textContent="Video açılmadı, davam et";go.onclick=end});start()})();
 if(user&&tok)api("GET","/api/me").then(r=>{user=r.user;save();enter()}).catch(()=>{tok=null;user=null;save();home()});else home();
-</script><style>.sh-h .av img{width:40px!important;height:40px!important;object-fit:contain}img.mark{width:44px!important;height:auto!important;-webkit-mask-image:none!important;mask-image:none!important;flex:none}.hero img.mark{width:200px!important}header.top{z-index:auto!important}#dove{z-index:0!important}main{position:relative;z-index:1}</style></body></html>
+</script><style>.sh-h .av img{width:40px!important;height:40px!important;object-fit:contain}img.mark{width:44px!important;height:auto!important;-webkit-mask-image:none!important;mask-image:none!important;flex:none}.hero img.mark{width:200px!important}header.top{z-index:auto!important}#dove{z-index:0!important}main{position:relative;z-index:1}.opt .ltr{flex:none;width:30px;height:30px;border-radius:50%;background:#0a2466;color:#f2dc9a;display:flex;align-items:center;justify-content:center;font-size:14px}.opt.on .ltr{background:#c9a24a;color:#0a1a35}.opt input{display:none!important}.srch{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 14px;margin:6px 0 10px;box-shadow:0 2px 8px #3d6fd012}.srch input{border:0!important;background:transparent!important;flex:1;font-size:16px;padding:10px 0;outline:0;box-shadow:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}.chips button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font-weight:600;color:var(--navy);cursor:pointer}.chips button.on{background:var(--navy);color:#f2dc9a;border-color:var(--navy)}
+.subj{display:inline-flex;align-items:center;gap:8px;margin-bottom:8px;background:linear-gradient(90deg,#fff3cf,#fff);border:1px solid #e4c77b;border-radius:99px;padding:4px 14px 4px 5px}.subj i{font-style:normal;width:30px;height:30px;border-radius:50%;background:#0a2466;display:flex;align-items:center;justify-content:center;font-size:16px}.subj b{font-family:var(--serif);color:#8a6a1f;font-size:15px;letter-spacing:.02em}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 12px;font-size:13px;color:#3b4a6b;font-weight:600}
+.rcode{font-family:monospace;font-size:20px;letter-spacing:.2em;color:#0a2466;background:#fff3cf;border-radius:8px;padding:2px 10px}
+.vg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.vg:empty{display:none}.vt{position:relative;background:#0a1a35;border-radius:14px;overflow:hidden;aspect-ratio:4/3}.vt video{width:100%;height:100%;object-fit:cover}.vt span{position:absolute;left:8px;bottom:6px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 4px #000}
+.rimg img{width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#f2f5fb}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0a2466;color:#f2dc9a;padding:12px 18px;border-radius:14px;z-index:200;font-weight:700;box-shadow:0 8px 24px #0006;max-width:88vw;text-align:center}
+.row2{flex-wrap:wrap}</style><script>/* GASAN ACADEMY: imtahan axtarışı, fənn dizaynı, dərs otaqları */
+(function(){
+const SUBJ=[["riyaz","🧮"],["fizika","⚛️"],["kimya","🧪"],["biolog","🧬"],["tarix","🏛️"],["coğraf","🌍"],["ingilis","🔤"],["rus","🔤"],["dil","🔤"],["ədəbiyyat","📖"],["informatika","💻"],["həndəsə","📐"],["cəbr","➗"],["musiqi","🎵"],["idman","🏅"]];
+const ico=s=>{s=(s||"").toLocaleLowerCase("az");for(const [k,v] of SUBJ)if(s.includes(k))return v;return "🎓"};
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
+
+/* ---------- İmtahanlar: axtarış + fənn ---------- */
+uExams=async function(){const v=$("#v");
+try{const r=await api("GET","/api/exams");
+if(!r.exams.length){v.innerHTML=`<div class="card mut">Hazırda sizin üçün açıq imtahan yoxdur.</div>`;return}
+const subs=[...new Set(r.exams.map(e=>(e.subject||"").trim()).filter(Boolean))];let sel="",q="";
+v.innerHTML=`<div class="srch"><span>🔍</span><input id="xs" type="search" placeholder="İmtahan və ya fənn axtar…" autocomplete="off"></div>${subs.length?`<div class="chips" id="xc"><button data-s="" class="on">Hamısı</button>${subs.map(s=>`<button data-s="${esc(s)}">${ico(s)} ${esc(s)}</button>`).join("")}</div>`:""}<div id="xl"></div>`;
+const draw=()=>{const nq=q.toLocaleLowerCase("az");const list=r.exams.filter(e=>(!sel||(e.subject||"").trim()===sel)&&(!nq||((e.title||"")+" "+(e.subject||"")+" "+(e.description||"")).toLocaleLowerCase("az").includes(nq)));
+$("#xl").innerHTML=list.length?`<div class="grid">`+list.map(e=>{const left=e.attempts_limit-e.used;let act="";
+if(e.running)act=`<button class="btn" data-id="${e.id}">İmtahana davam et</button>`;else if(e.state==="soon")act=`<span class="pill w">Başlama: ${fmt(e.start_at)}</span>`;else if(e.state==="ended")act=`<span class="pill">Vaxtı bitib</span>`;else if(left<=0)act=`<span class="pill">Cəhd limiti bitib</span>`;else act=`<button class="btn" data-id="${e.id}">İmtahana başla</button>`;
+return`<div class="card xcard">${e.subject?`<div class="subj"><i>${ico(e.subject)}</i><b>${esc(e.subject)}</b></div>`:""}<h3>${esc(e.title)}</h3>${e.description?`<p class="mut">${esc(e.description)}</p>`:""}<div class="meta"><span>📝 ${e.qn} sual</span><span>⏱ ${e.duration_min} dəq</span><span>🎯 ${e.pass_percent}%</span><span>🔁 ${Math.max(0,left)}</span></div>${e.end_at?`<p class="mut">Son tarix: ${fmt(e.end_at)}</p>`:""}${act}</div>`}).join("")+`</div>`:`<div class="card mut">Heç nə tapılmadı.</div>`;
+$("#xl").querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>{if(b.textContent.includes("davam")||confirm("İmtahana başlayırsınız. Taymer dərhal işləyəcək. Davam edək?"))startExam(+b.dataset.id)})};
+$("#xs").oninput=e=>{q=e.target.value;draw()};
+const xc=$("#xc");if(xc)xc.querySelectorAll("button").forEach(b=>b.onclick=()=>{sel=b.dataset.s;xc.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));draw()});
+draw()}catch(e){v.innerHTML=`<div class="err">${esc(e.message)}</div>`}};
+
+userView=function(t){if(t)utab=t;hdr();
+app.innerHTML=`<h2>Xoş gəldiniz, ${esc(user.name)}</h2><div class="tabs">${[["exams","İmtahanlar"],["rooms","Dərs otaqları"],["res","Nəticələrim"]].map(([k,n])=>`<button data-t="${k}" class="${utab===k?"on":""}">${n}</button>`).join("")}</div><div id="v">Yüklənir…</div>`;
+app.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>userView(b.dataset.t));stopC();
+if(utab==="exams")uExams();else if(utab==="rooms")uRooms();else uRes()};
+
+/* ---------- Dərs otaqları: siyahı ---------- */
+const dism=new Set();
+async function uRooms(){const v=$("#v");
+try{const r=await api("GET","/api/rooms");
+v.innerHTML=`<div class="card"><h3>Otağa kodla daxil ol</h3><div class="row2"><input id="rc" placeholder="Otaq kodu (məs. K7M2QX)" autocapitalize="characters" style="flex:1"><button class="btn" id="rj">Daxil ol</button></div><div id="re"></div></div>${user.role==="teacher"?`<div class="card" style="margin-top:12px"><h3>Yeni dərs otağı</h3><div class="row2"><input id="rn" placeholder="Dərsin adı (məs. Riyaziyyat 9-cu sinif)" style="flex:1"><button class="btn" id="rk">Otaq aç</button></div></div>`:""}<div id="rl" style="margin-top:12px"></div>`;
+$("#rl").innerHTML=r.rooms.length?`<div class="grid">`+r.rooms.map(x=>`<div class="card xcard"><div class="subj"><i>${x.live?"🔴":"🚪"}</i><b>${x.live?"Dərs gedir":"Otaq"}</b></div><h3>${esc(x.title)}</h3><p class="mut">Müəllim: ${esc(x.owner)}</p>${x.mine?`<p>Kod: <b class="rcode">${esc(x.code)}</b></p>`:""}<div class="row2"><button class="btn" data-o="${x.id}">${x.live?"Dərsə qoşul":"Otağı aç"}</button><button class="btn d s" data-d="${x.id}" data-m="${x.mine?1:0}">${x.mine?"Sil":"Ayrıl"}</button></div></div>`).join("")+`</div>`:`<div class="card mut">Hələ otağınız yoxdur.</div>`;
+$("#rj").onclick=async()=>{try{const j=await api("POST","/api/rooms/join",{code:$("#rc").value});roomView(j.id)}catch(e){$("#re").innerHTML=`<div class="err">${esc(e.message)}</div>`}};
+const rk=$("#rk");if(rk)rk.onclick=async()=>{try{const j=await api("POST","/api/rooms",{title:$("#rn").value});toast("Otaq açıldı. Kod: "+j.code);uRooms()}catch(e){$("#re").innerHTML=`<div class="err">${esc(e.message)}</div>`}};
+$("#rl").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>roomView(+b.dataset.o));
+$("#rl").querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{if(!confirm(b.dataset.m==="1"?"Otaq həmişəlik silinsin?":"Otaqdan ayrılırsınız?"))return;try{await api("DELETE","/api/rooms/"+b.dataset.d);uRooms()}catch(e){toast(e.message)}});
+}catch(e){v.innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+
+/* ---------- Dərs otağı ---------- */
+let R=null;
+const ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turn:openrelay.metered.ca:443?transport=tcp"],username:"openrelayproject",credential:"openrelayproject"}]};
+function roomCleanup(){if(!R)return;const r=R;R=null;clearInterval(r.h1);clearInterval(r.h2);Object.values(r.pcs).forEach(x=>{try{x.pc.close()}catch(e){}});if(r.stream)r.stream.getTracks().forEach(t=>t.stop());if(r.inCall&&tok)fetch(API+`/api/rooms/${r.id}/call`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({in:false}),keepalive:true}).catch(()=>{})}
+const _sc=stopC;stopC=function(){_sc();roomCleanup()};
+
+async function roomView(id){stopT();roomCleanup();R={id,pcs:{},after:0,inCall:false,imgv:-1,joining:false,st:null,dead:false};const me=R;
+app.innerHTML=`<div class="card">Yüklənir…</div>`;
+try{const st=await api("GET",`/api/rooms/${id}/state`);if(R!==me)return;R.st=st;
+app.innerHTML=`<button class="btn o s" id="rb">← Otaqlar</button><div class="card rmh"><h3>${esc(st.title)}</h3><p class="mut">Müəllim: ${esc(st.owner)} · <span id="rlive"></span></p>${st.mine?`<p>Otaq kodu: <b class="rcode">${esc(st.code)}</b> <span class="mut">(şagirdlərə bu kodu verin)</span></p>`:""}<div class="row2" id="rctl"></div></div><div id="rimg"></div><div class="vg" id="vg"></div><div class="card"><b>İştirakçılar</b><div id="rp" class="mut"></div></div>`;
+$("#rb").onclick=()=>{if(R&&R.st&&R.st.live)dism.add(id);userView("rooms")};
+await rpoll();R.h1=setInterval(rpoll,2500);R.h2=setInterval(rsig,1200)}catch(e){app.innerHTML=`<div class="err">${esc(e.message)}</div><button class="btn o s" id="rb">← Otaqlar</button>`;$("#rb").onclick=()=>userView("rooms")}}
+
+function ctl(){if(!R)return;const st=R.st,c=$("#rctl");if(!c)return;
+let h="";if(st.mine){h+=st.live?`<button class="btn d" id="cend">■ Dərsi bitir</button>`:`<button class="btn" id="cgo">▶ Dərsi başlat</button>`;h+=`<label class="btn o s" style="cursor:pointer">🖼 Şəkil göndər<input id="cimg" type="file" accept="image/*" hidden></label>`;if(st.img_ver>0)h+=`<button class="btn o s" id="cnoimg">Şəkli gizlət</button>`}
+if(R.inCall){h+=`<button class="btn o s" id="cmic">${R.mic===false?"🔇 Səs bağlı":"🎤 Səs"}</button>`;if(R.stream&&R.stream.getVideoTracks().length)h+=`<button class="btn o s" id="ccam">${R.cam===false?"📷 Kamera bağlı":"📷 Kamera"}</button>`;h+=`<button class="btn o s" id="cout">Dərsdən çıx</button>`}
+else if(st.live&&!R.joining)h+=`<button class="btn" id="cjoin">Dərsə qoşul</button>`;
+if(c.dataset.h===h)return;c.dataset.h=h;c.innerHTML=h;const on=(i,f)=>{const e=$("#"+i);if(e)e.onclick=f};
+on("cgo",async()=>{try{await api("POST",`/api/rooms/${R.id}/live`,{on:true});R.st.live=true;await joinCall();rpoll()}catch(e){toast(e.message)}});
+on("cend",async()=>{if(!confirm("Dərs bitirilsin? Hamı çıxarılacaq."))return;try{await api("POST",`/api/rooms/${R.id}/live`,{on:false});leaveCall();rpoll()}catch(e){toast(e.message)}});
+on("cjoin",joinCall);on("cout",()=>{dism.add(R.id);leaveCall();rpoll()});
+on("cmic",()=>{R.mic=R.mic===false;R.stream.getAudioTracks().forEach(t=>t.enabled=R.mic);c.dataset.h="";ctl()});
+on("ccam",()=>{R.cam=R.cam===false;R.stream.getVideoTracks().forEach(t=>t.enabled=R.cam);c.dataset.h="";ctl()});
+on("cnoimg",async()=>{try{await api("POST",`/api/rooms/${R.id}/image`,{image:""});rpoll()}catch(e){toast(e.message)}});
+const fi=$("#cimg");if(fi)fi.onchange=async()=>{const f=fi.files[0];if(!f)return;try{const d=await shrink(f);await api("POST",`/api/rooms/${R.id}/image`,{image:d});toast("Şəkil hamıya göndərildi");rpoll()}catch(e){toast(e.message||"Şəkil göndərilmədi")}fi.value=""}}
+
+function shrink(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onerror=()=>no(new Error("Şəkil oxunmadı."));im.onload=()=>{URL.revokeObjectURL(u);let m=1280,q=.8,d="";for(let i=0;i<5;i++){const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);d=c.toDataURL("image/jpeg",q);if(d.length<650000)return ok(d);m=Math.round(m*.75);q=Math.max(.5,q-.1)}no(new Error("Şəkil çox böyükdür."))};im.src=u})}
+
+function tile(pid,name,self){let t=$("#vt"+pid);if(!t){t=document.createElement("div");t.className="vt";t.id="vt"+pid;t.innerHTML=`<video autoplay playsinline ${self?"muted":""}></video><span></span>`;$("#vg").appendChild(t)}t.querySelector("span").textContent=name||"";return t.querySelector("video")}
+function untile(pid){const t=$("#vt"+pid);if(t)t.remove()}
+
+async function joinCall(){if(!R||R.inCall||R.joining)return;const me=R;R.joining=true;
+let s;try{s=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:"user",width:{ideal:320},height:{ideal:240},frameRate:{ideal:15}}})}catch(e){try{s=await navigator.mediaDevices.getUserMedia({audio:true});toast("Kamera açılmadı, yalnız səs var.")}catch(e2){s=new MediaStream();toast("Mikrofon icazəsi yoxdur. Yalnız dinləyə bilərsiniz.")}}
+if(R!==me){s.getTracks().forEach(t=>t.stop());return}
+R.stream=s;try{await api("POST",`/api/rooms/${R.id}/call`,{in:true});R.inCall=true;R.mic=true;R.cam=true;const v=tile(R.st.me,"Mən",true);v.srcObject=s}catch(e){toast(e.message);s.getTracks().forEach(t=>t.stop());R.stream=null}
+R.joining=false;const c=$("#rctl");if(c)c.dataset.h="";ctl()}
+function leaveCall(){if(!R)return;Object.keys(R.pcs).forEach(dropPc);if(R.stream)R.stream.getTracks().forEach(t=>t.stop());R.stream=null;if(R.inCall)api("POST",`/api/rooms/${R.id}/call`,{in:false}).catch(()=>{});R.inCall=false;untile(R.st.me);const c=$("#rctl");if(c)c.dataset.h="";ctl()}
+function dropPc(pid){const x=R&&R.pcs[pid];if(x){try{x.pc.close()}catch(e){}delete R.pcs[pid]}untile(pid)}
+const sig=(pid,data)=>api("POST",`/api/rooms/${R.id}/signal`,{to:pid,data}).catch(()=>{});
+function mkPc(pid){const me=R,pc=new RTCPeerConnection(ICE),x={pc,q:[],ok:false};R.pcs[pid]=x;
+if(R.stream)R.stream.getTracks().forEach(t=>pc.addTrack(t,R.stream));
+pc.ontrack=e=>{if(R!==me)return;const p=R.st.peers.find(z=>z.id===pid);const v=tile(pid,p?p.name:"");if(v.srcObject!==e.streams[0])v.srcObject=e.streams[0]};
+pc.onicecandidate=e=>{if(e.candidate&&R===me)sig(pid,{t:"ice",c:e.candidate})};
+pc.onconnectionstatechange=()=>{if(R===me&&(pc.connectionState==="failed"||pc.connectionState==="closed")&&R.pcs[pid]===x)dropPc(pid)};
+return x}
+async function offerTo(pid){const x=mkPc(pid);try{const o=await x.pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:true});await x.pc.setLocalDescription(o);sig(pid,{t:"offer",sdp:x.pc.localDescription})}catch(e){dropPc(pid)}}
+
+async function rsig(){if(!R||!R.inCall)return;const me=R;let r;try{r=await api("GET",`/api/rooms/${R.id}/signals?after=${R.after}`)}catch(e){return}
+for(const s of r.signals){if(R!==me)return;R.after=Math.max(R.after,s.id);const d=s.data,pid=s.from;
+try{if(d.t==="offer"){if(R.pcs[pid])dropPc(pid);const x=mkPc(pid);await x.pc.setRemoteDescription(d.sdp);x.ok=true;for(const c of x.q)await x.pc.addIceCandidate(c).catch(()=>{});x.q=[];const a=await x.pc.createAnswer();await x.pc.setLocalDescription(a);sig(pid,{t:"answer",sdp:x.pc.localDescription})}
+else if(d.t==="answer"){const x=R.pcs[pid];if(x&&!x.ok){await x.pc.setRemoteDescription(d.sdp);x.ok=true;for(const c of x.q)await x.pc.addIceCandidate(c).catch(()=>{});x.q=[]}}
+else if(d.t==="ice"){const x=R.pcs[pid];if(x){if(x.ok)await x.pc.addIceCandidate(d.c).catch(()=>{});else x.q.push(d.c)}}}catch(e){}}}
+
+async function rpoll(){if(!R)return;const me=R;let st;try{st=await api("GET",`/api/rooms/${R.id}/state`)}catch(e){if(R===me){roomCleanup();app.innerHTML=`<div class="err">${esc(e.message)}</div><button class="btn o s" id="rb">← Otaqlar</button>`;$("#rb").onclick=()=>userView("rooms")}return}
+if(R!==me)return;R.st=st;const lv=$("#rlive");if(lv)lv.innerHTML=st.live?`<span class="pill bad">● Dərs gedir</span>`:`<span class="pill">Dərs başlamayıb</span>`;
+if(!st.live){if(R.inCall){leaveCall();if(!st.mine)toast("Dərs bitdi.")}dism.delete(R.id)}
+else if(!R.inCall&&!R.joining&&!st.mine&&!dism.has(R.id))joinCall();
+const ps=$("#rp");if(ps)ps.innerHTML=st.peers.map(p=>`<div>${p.in_call?"🟢":"⚪"} ${esc(p.name)}${p.id===st.owner_id?" (müəllim)":""}${p.id===st.me?" — siz":""}</div>`).join("")||"—";
+if(R.inCall){const mine=st.peers.find(p=>p.id===st.me);const mc=mine?mine.call_at:0;
+for(const p of st.peers){if(p.id===st.me||!p.in_call)continue;if(!R.pcs[p.id]&&(mc>p.call_at||(mc===p.call_at&&st.me>p.id)))offerTo(p.id);const v=$("#vt"+p.id);if(v)v.querySelector("span").textContent=p.name}
+for(const k of Object.keys(R.pcs)){const p=st.peers.find(z=>z.id===+k);if(!p||!p.in_call)dropPc(+k)}}
+if(st.img_ver!==R.imgv){R.imgv=st.img_ver;if(st.img_ver>0){try{const j=await api("GET",`/api/rooms/${R.id}/image`);if(R===me&&j.image){$("#rimg").innerHTML=`<div class="card rimg"><img src="${j.image}" alt="Dərs şəkli"><p class="mut">Şəkli böyütmək üçün toxunun</p></div>`;$("#rimg img").onclick=()=>{const m=modal(`<img src="${j.image}" style="width:100%;border-radius:10px"><button class="btn o s" id="xm" style="margin-top:8px">Bağla</button>`);$("#xm").onclick=()=>m.remove()}}else $("#rimg").innerHTML=""}catch(e){}}else $("#rimg").innerHTML=""}
+ctl()}
+
+/* ---------- Müəllim dərsi açanda avtomatik keçid ---------- */
+async function watch(){if(!tok||!user||user.role==="admin"||R)return;if(typeof X!=="undefined"&&X&&!X.done)return;
+try{const r=await api("GET","/api/rooms");const live=new Set();for(const x of r.rooms){if(x.live){live.add(x.id);if(!x.mine&&!dism.has(x.id)&&!R){toast("🔴 Dərs başladı: "+x.title);roomView(x.id);return}}}for(const id of [...dism])if(!live.has(id))dism.delete(id)}catch(e){}}
+setInterval(watch,6000);
+})();
+</script></body></html>

@@ -11,7 +11,10 @@ import android.os.Looper;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -27,6 +30,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> fileCb;
     private boolean full = false;
+    private PermissionRequest pendingPerm;
 
     // Səhifədən (giriş animasiyası) tam ekranı aç/bağla
     public class Bridge {
@@ -104,6 +108,24 @@ public class MainActivity extends Activity {
 
         // Fayl seçmə pəncərəsi (PDF, TXT, JSON yükləmək üçün)
         web.setWebChromeClient(new WebChromeClient() {
+            // Kamera və mikrofon (dərs otağı üçün)
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (Build.VERSION.SDK_INT >= 23
+                                && (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
+                                || checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)) {
+                            pendingPerm = request;
+                            requestPermissions(new String[]{Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO}, 9);
+                        } else {
+                            request.grant(request.getResources());
+                        }
+                    }
+                });
+            }
+
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                                              WebChromeClient.FileChooserParams params) {
@@ -152,6 +174,15 @@ public class MainActivity extends Activity {
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == 9 && pendingPerm != null) {
+            try { pendingPerm.grant(pendingPerm.getResources()); } catch (Exception e) { }
+            pendingPerm = null;
+        }
     }
 
     @Override
