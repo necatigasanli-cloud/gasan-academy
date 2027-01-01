@@ -18,6 +18,7 @@ const SCHEMA = [
 `CREATE TABLE IF NOT EXISTS room_members(room_id INTEGER NOT NULL, user_id INTEGER NOT NULL, last_seen INTEGER NOT NULL DEFAULT 0, in_call INTEGER NOT NULL DEFAULT 0, call_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(room_id,user_id))`,
 `CREATE TABLE IF NOT EXISTS signals(id INTEGER PRIMARY KEY AUTOINCREMENT, room_id INTEGER NOT NULL, from_id INTEGER NOT NULL, to_id INTEGER NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL)`,
 `CREATE INDEX IF NOT EXISTS sg_to ON signals(room_id,to_id)`,
+`CREATE TABLE IF NOT EXISTS room_shares(id INTEGER PRIMARY KEY AUTOINCREMENT, room_id INTEGER NOT NULL, user_id INTEGER NOT NULL, image TEXT NOT NULL, at INTEGER NOT NULL)`,
 ];
 let ready = false;
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS", "Access-Control-Max-Age": "86400" };
@@ -294,7 +295,6 @@ export default {
         return J({ rooms: rows.map(r => ({ ...r, mine: r.owner_id === me.id })) });
       }
       if (p === "/api/rooms" && m === "POST") {
-        if (me.role !== "teacher") return E("Otağı yalnız müəllim aça bilər.", 403);
         const b = await body(req); const title = clean(b.title, 80); if (title.length < 2) return E("Dərsin adını yazın.");
         const cnt = (await env.DB.prepare("SELECT COUNT(*) c FROM rooms WHERE owner_id=?").bind(me.id).first()).c; if (cnt >= 30) return E("Otaq limiti dolub. Köhnə otaqları silin.");
         let code = ""; for (let i = 0; i < 6; i++) { const a = rnd(6); code = [...a].map(x => AL[x % AL.length]).join(""); if (!(await env.DB.prepare("SELECT id FROM rooms WHERE code=?").bind(code).first())) break; }
@@ -318,7 +318,7 @@ export default {
         if (!room || !mem) return E("Otaq tapılmadı.", 404);
         const owner = room.owner_id === me.id, t = now();
         if (!act && m === "DELETE") {
-          if (owner) { for (const q of ["DELETE FROM signals WHERE room_id=?", "DELETE FROM room_members WHERE room_id=?", "DELETE FROM rooms WHERE id=?"]) await env.DB.prepare(q).bind(rid).run(); }
+          if (owner) { for (const q of ["DELETE FROM room_shares WHERE room_id=?", "DELETE FROM signals WHERE room_id=?", "DELETE FROM room_members WHERE room_id=?", "DELETE FROM rooms WHERE id=?"]) await env.DB.prepare(q).bind(rid).run(); }
           else await env.DB.prepare("DELETE FROM room_members WHERE room_id=? AND user_id=?").bind(rid, me.id).run();
           return J({ ok: true });
         }
@@ -326,7 +326,7 @@ export default {
           await env.DB.prepare("UPDATE room_members SET last_seen=? WHERE room_id=? AND user_id=?").bind(t, rid, me.id).run();
           const ps = (await env.DB.prepare("SELECT rm.user_id id,u.name||' '||u.surname name,rm.in_call,rm.call_at FROM room_members rm JOIN users u ON u.id=rm.user_id WHERE rm.room_id=? AND rm.last_seen>?").bind(rid, t - 20000).all()).results;
           const ow = await env.DB.prepare("SELECT name||' '||surname n FROM users WHERE id=?").bind(room.owner_id).first();
-          return J({ id: rid, title: room.title, code: room.code, live: !!room.live, owner_id: room.owner_id, owner: ow ? ow.n : "", mine: owner, img_ver: room.img_ver, me: me.id, peers: ps.map(x => ({ id: x.id, name: x.name, in_call: !!x.in_call && true, call_at: x.call_at })) });
+          return J({ id: rid, title: room.title, code: room.code, live: !!room.live, owner_id: room.owner_id, owner: ow ? ow.n : "", mine: owner, img_ver: room.img_ver, me: me.id, pending: owner ? (await env.DB.prepare("SELECT COUNT(*) c FROM room_shares WHERE room_id=?").bind(rid).first()).c : 0, peers: ps.map(x => ({ id: x.id, name: x.name, in_call: !!x.in_call && true, call_at: x.call_at })) });
         }
         if (act === "live" && m === "POST") { if (!owner) return E("Yalnız otaq sahibi.", 403); const b = await body(req); await env.DB.prepare("UPDATE rooms SET live=? WHERE id=?").bind(b.on ? 1 : 0, rid).run(); if (!b.on) { await env.DB.prepare("UPDATE room_members SET in_call=0 WHERE room_id=?").bind(rid).run(); await env.DB.prepare("DELETE FROM signals WHERE room_id=?").bind(rid).run(); } return J({ ok: true }); }
         if (act === "image" && m === "GET") return J({ image: room.image, v: room.img_ver });
@@ -335,6 +335,26 @@ export default {
           if (im && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(im)) return E("Şəkil formatı düzgün deyil.");
           if (im.length > 700000) return E("Şəkil çox böyükdür.");
           await env.DB.prepare("UPDATE rooms SET image=?, img_ver=img_ver+1 WHERE id=?").bind(im, rid).run(); return J({ ok: true });
+        }
+        if (act === "share" && m === "POST") {
+          if (owner) return E("Otaq sahibi şəkli birbaşa göndərir.", 400); if (!room.live) return E("Dərs hələ başlamayıb.", 409);
+          const b = await body(req); const im = String(b.image || "");
+          if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(im)) return E("Şəkil formatı düzgün deyil.");
+          if (im.length > 700000) return E("Şəkil çox böyükdür.");
+          await env.DB.prepare("DELETE FROM room_shares WHERE room_id=? AND user_id=?").bind(rid, me.id).run();
+          await env.DB.prepare("INSERT INTO room_shares(room_id,user_id,image,at) VALUES(?,?,?,?)").bind(rid, me.id, im, t).run(); return J({ ok: true });
+        }
+        if (act === "shares" && m === "GET") {
+          if (!owner) return E("Yalnız otaq sahibi.", 403);
+          const sid = +url.searchParams.get("sid") || 0;
+          if (sid) { const x = await env.DB.prepare("SELECT s.id,s.image,u.name||' '||u.surname name FROM room_shares s JOIN users u ON u.id=s.user_id WHERE s.id=? AND s.room_id=?").bind(sid, rid).first(); return x ? J(x) : E("Tapılmadı.", 404); }
+          return J({ shares: (await env.DB.prepare("SELECT s.id,u.name||' '||u.surname name,s.at FROM room_shares s JOIN users u ON u.id=s.user_id WHERE s.room_id=? ORDER BY s.id").bind(rid).all()).results });
+        }
+        if (act === "decide" && m === "POST") {
+          if (!owner) return E("Yalnız otaq sahibi.", 403); const b = await body(req);
+          const x = await env.DB.prepare("SELECT id,image FROM room_shares WHERE id=? AND room_id=?").bind(+b.sid, rid).first(); if (!x) return E("Sorğu tapılmadı.", 404);
+          if (b.ok) await env.DB.prepare("UPDATE rooms SET image=?, img_ver=img_ver+1 WHERE id=?").bind(x.image, rid).run();
+          await env.DB.prepare("DELETE FROM room_shares WHERE id=?").bind(x.id).run(); return J({ ok: true });
         }
         if (act === "call" && m === "POST") { const b = await body(req); if (b.in && !room.live) return E("Dərs hələ başlamayıb.", 409);
           await env.DB.prepare("UPDATE room_members SET in_call=?, call_at=?, last_seen=? WHERE room_id=? AND user_id=?").bind(b.in ? 1 : 0, b.in ? t : 0, t, rid, me.id).run(); return J({ ok: true }); }

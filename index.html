@@ -541,8 +541,8 @@ if(utab==="exams")uExams();else if(utab==="rooms")uRooms();else uRes()};
 const dism=new Set();
 async function uRooms(){const v=$("#v");
 try{const r=await api("GET","/api/rooms");
-v.innerHTML=`<div class="card"><h3>Otağa kodla daxil ol</h3><div class="row2"><input id="rc" placeholder="Otaq kodu (məs. K7M2QX)" autocapitalize="characters" style="flex:1"><button class="btn" id="rj">Daxil ol</button></div><div id="re"></div></div>${user.role==="teacher"?`<div class="card" style="margin-top:12px"><h3>Yeni dərs otağı</h3><div class="row2"><input id="rn" placeholder="Dərsin adı (məs. Riyaziyyat 9-cu sinif)" style="flex:1"><button class="btn" id="rk">Otaq aç</button></div></div>`:""}<div id="rl" style="margin-top:12px"></div>`;
-$("#rl").innerHTML=r.rooms.length?`<div class="grid">`+r.rooms.map(x=>`<div class="card xcard"><div class="subj"><i>${x.live?"🔴":"🚪"}</i><b>${x.live?"Dərs gedir":"Otaq"}</b></div><h3>${esc(x.title)}</h3><p class="mut">Müəllim: ${esc(x.owner)}</p>${x.mine?`<p>Kod: <b class="rcode">${esc(x.code)}</b></p>`:""}<div class="row2"><button class="btn" data-o="${x.id}">${x.live?"Dərsə qoşul":"Otağı aç"}</button><button class="btn d s" data-d="${x.id}" data-m="${x.mine?1:0}">${x.mine?"Sil":"Ayrıl"}</button></div></div>`).join("")+`</div>`:`<div class="card mut">Hələ otağınız yoxdur.</div>`;
+v.innerHTML=`<div class="card"><h3>Otağa kodla daxil ol</h3><div class="row2"><input id="rc" placeholder="Otaq kodu (məs. K7M2QX)" autocapitalize="characters" style="flex:1"><button class="btn" id="rj">Daxil ol</button></div><div id="re"></div></div><div class="card" style="margin-top:12px"><h3>Yeni dərs otağı</h3><div class="row2"><input id="rn" placeholder="Dərsin adı (məs. Riyaziyyat 9-cu sinif)" style="flex:1"><button class="btn" id="rk">Otaq aç</button></div></div><div id="rl" style="margin-top:12px"></div>`;
+$("#rl").innerHTML=r.rooms.length?`<div class="grid">`+r.rooms.map(x=>`<div class="card xcard"><div class="subj"><i>${x.live?"🔴":"🚪"}</i><b>${x.live?"Dərs gedir":"Otaq"}</b></div><h3>${esc(x.title)}</h3><p class="mut">Otaq sahibi: ${esc(x.owner)}</p>${x.mine?`<p>Kod: <b class="rcode">${esc(x.code)}</b></p>`:""}<div class="row2"><button class="btn" data-o="${x.id}">${x.live?"Dərsə qoşul":"Otağı aç"}</button><button class="btn d s" data-d="${x.id}" data-m="${x.mine?1:0}">${x.mine?"Sil":"Ayrıl"}</button></div></div>`).join("")+`</div>`:`<div class="card mut">Hələ otağınız yoxdur.</div>`;
 $("#rj").onclick=async()=>{try{const j=await api("POST","/api/rooms/join",{code:$("#rc").value});roomView(j.id)}catch(e){$("#re").innerHTML=`<div class="err">${esc(e.message)}</div>`}};
 const rk=$("#rk");if(rk)rk.onclick=async()=>{try{const j=await api("POST","/api/rooms",{title:$("#rn").value});toast("Otaq açıldı. Kod: "+j.code);uRooms()}catch(e){$("#re").innerHTML=`<div class="err">${esc(e.message)}</div>`}};
 $("#rl").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>roomView(+b.dataset.o));
@@ -558,12 +558,13 @@ const _sc=stopC;stopC=function(){_sc();roomCleanup()};
 async function roomView(id){stopT();roomCleanup();R={id,pcs:{},after:0,inCall:false,imgv:-1,joining:false,st:null,dead:false};const me=R;
 app.innerHTML=`<div class="card">Yüklənir…</div>`;
 try{const st=await api("GET",`/api/rooms/${id}/state`);if(R!==me)return;R.st=st;
-app.innerHTML=`<button class="btn o s" id="rb">← Otaqlar</button><div class="card rmh"><h3>${esc(st.title)}</h3><p class="mut">Müəllim: ${esc(st.owner)} · <span id="rlive"></span></p>${st.mine?`<p>Otaq kodu: <b class="rcode">${esc(st.code)}</b> <span class="mut">(şagirdlərə bu kodu verin)</span></p>`:""}<div class="row2" id="rctl"></div></div><div id="rimg"></div><div class="vg" id="vg"></div><div class="card"><b>İştirakçılar</b><div id="rp" class="mut"></div></div>`;
+app.innerHTML=`<button class="btn o s" id="rb">← Otaqlar</button><div class="card rmh"><h3>${esc(st.title)}</h3><p class="mut">Otaq sahibi: ${esc(st.owner)} · <span id="rlive"></span></p>${st.mine?`<p>Otaq kodu: <b class="rcode">${esc(st.code)}</b> <span class="mut">(iştirakçılara bu kodu verin)</span></p>`:""}<div class="row2" id="rctl"></div></div><div id="rimg"></div><div id="rsh"></div><div class="vg" id="vg"></div><div class="card"><b>İştirakçılar</b><div id="rp" class="mut"></div></div>`;
 $("#rb").onclick=()=>{if(R&&R.st&&R.st.live)dism.add(id);userView("rooms")};
 await rpoll();R.h1=setInterval(rpoll,2500);R.h2=setInterval(rsig,1200)}catch(e){app.innerHTML=`<div class="err">${esc(e.message)}</div><button class="btn o s" id="rb">← Otaqlar</button>`;$("#rb").onclick=()=>userView("rooms")}}
 
 function ctl(){if(!R)return;const st=R.st,c=$("#rctl");if(!c)return;
 let h="";if(st.mine){h+=st.live?`<button class="btn d" id="cend">■ Dərsi bitir</button>`:`<button class="btn" id="cgo">▶ Dərsi başlat</button>`;h+=`<label class="btn o s" style="cursor:pointer">🖼 Şəkil göndər<input id="cimg" type="file" accept="image/*" hidden></label>`;if(st.img_ver>0)h+=`<button class="btn o s" id="cnoimg">Şəkli gizlət</button>`}
+if(!st.mine&&st.live)h+=`<label class="btn o s" style="cursor:pointer">🖼 Şəkil təklif et<input id="cprop" type="file" accept="image/*" hidden></label>`;
 if(R.inCall){h+=`<button class="btn o s" id="cmic">${R.mic===false?"🔇 Səs bağlı":"🎤 Səs"}</button>`;if(R.stream&&R.stream.getVideoTracks().length)h+=`<button class="btn o s" id="ccam">${R.cam===false?"📷 Kamera bağlı":"📷 Kamera"}</button>`;h+=`<button class="btn o s" id="cout">Dərsdən çıx</button>`}
 else if(st.live&&!R.joining)h+=`<button class="btn" id="cjoin">Dərsə qoşul</button>`;
 if(c.dataset.h===h)return;c.dataset.h=h;c.innerHTML=h;const on=(i,f)=>{const e=$("#"+i);if(e)e.onclick=f};
@@ -573,6 +574,7 @@ on("cjoin",joinCall);on("cout",()=>{dism.add(R.id);leaveCall();rpoll()});
 on("cmic",()=>{R.mic=R.mic===false;R.stream.getAudioTracks().forEach(t=>t.enabled=R.mic);c.dataset.h="";ctl()});
 on("ccam",()=>{R.cam=R.cam===false;R.stream.getVideoTracks().forEach(t=>t.enabled=R.cam);c.dataset.h="";ctl()});
 on("cnoimg",async()=>{try{await api("POST",`/api/rooms/${R.id}/image`,{image:""});rpoll()}catch(e){toast(e.message)}});
+const fp=$("#cprop");if(fp)fp.onchange=async()=>{const f=fp.files[0];if(!f)return;try{const d=await shrink(f);await api("POST",`/api/rooms/${R.id}/share`,{image:d});toast("Təklif otaq sahibinə göndərildi. Qəbul etsə hamı görəcək.")}catch(e){toast(e.message||"Göndərilmədi")}fp.value=""};
 const fi=$("#cimg");if(fi)fi.onchange=async()=>{const f=fi.files[0];if(!f)return;try{const d=await shrink(f);await api("POST",`/api/rooms/${R.id}/image`,{image:d});toast("Şəkil hamıya göndərildi");rpoll()}catch(e){toast(e.message||"Şəkil göndərilmədi")}fi.value=""}}
 
 function shrink(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onerror=()=>no(new Error("Şəkil oxunmadı."));im.onload=()=>{URL.revokeObjectURL(u);let m=1280,q=.8,d="";for(let i=0;i<5;i++){const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);d=c.toDataURL("image/jpeg",q);if(d.length<650000)return ok(d);m=Math.round(m*.75);q=Math.max(.5,q-.1)}no(new Error("Şəkil çox böyükdür."))};im.src=u})}
@@ -606,12 +608,17 @@ async function rpoll(){if(!R)return;const me=R;let st;try{st=await api("GET",`/a
 if(R!==me)return;R.st=st;const lv=$("#rlive");if(lv)lv.innerHTML=st.live?`<span class="pill bad">● Dərs gedir</span>`:`<span class="pill">Dərs başlamayıb</span>`;
 if(!st.live){if(R.inCall){leaveCall();if(!st.mine)toast("Dərs bitdi.")}dism.delete(R.id)}
 else if(!R.inCall&&!R.joining&&!st.mine&&!dism.has(R.id))joinCall();
-const ps=$("#rp");if(ps)ps.innerHTML=st.peers.map(p=>`<div>${p.in_call?"🟢":"⚪"} ${esc(p.name)}${p.id===st.owner_id?" (müəllim)":""}${p.id===st.me?" — siz":""}</div>`).join("")||"—";
+const ps=$("#rp");if(ps)ps.innerHTML=st.peers.map(p=>`<div>${p.in_call?"🟢":"⚪"} ${esc(p.name)}${p.id===st.owner_id?" (otaq sahibi)":""}${p.id===st.me?" — siz":""}</div>`).join("")||"—";
 if(R.inCall){const mine=st.peers.find(p=>p.id===st.me);const mc=mine?mine.call_at:0;
 for(const p of st.peers){if(p.id===st.me||!p.in_call)continue;if(!R.pcs[p.id]&&(mc>p.call_at||(mc===p.call_at&&st.me>p.id)))offerTo(p.id);const v=$("#vt"+p.id);if(v)v.querySelector("span").textContent=p.name}
 for(const k of Object.keys(R.pcs)){const p=st.peers.find(z=>z.id===+k);if(!p||!p.in_call)dropPc(+k)}}
 if(st.img_ver!==R.imgv){R.imgv=st.img_ver;if(st.img_ver>0){try{const j=await api("GET",`/api/rooms/${R.id}/image`);if(R===me&&j.image){$("#rimg").innerHTML=`<div class="card rimg"><img src="${j.image}" alt="Dərs şəkli"><p class="mut">Şəkli böyütmək üçün toxunun</p></div>`;$("#rimg img").onclick=()=>{const m=modal(`<img src="${j.image}" style="width:100%;border-radius:10px"><button class="btn o s" id="xm" style="margin-top:8px">Bağla</button>`);$("#xm").onclick=()=>m.remove()}}else $("#rimg").innerHTML=""}catch(e){}}else $("#rimg").innerHTML=""}
+if(st.mine){if(st.pending>(R.pend||0))toast("🖼 Yeni şəkil təklifi gəldi");R.pend=st.pending;shares()}
 ctl()}
+async function shares(){const me=R,b=$("#rsh");if(!b)return;if(!R.pend){b.innerHTML="";return}
+try{const j=await api("GET",`/api/rooms/${R.id}/shares`);if(R!==me)return;b.innerHTML=`<div class="card"><b>Şəkil təklifləri (${j.shares.length})</b>${j.shares.map(x=>`<div class="row2" style="margin-top:8px"><span style="flex:1">${esc(x.name)}</span><button class="btn s" data-v="${x.id}">Bax</button></div>`).join("")}</div>`;
+b.querySelectorAll("[data-v]").forEach(z=>z.onclick=async()=>{try{const x=await api("GET",`/api/rooms/${R.id}/shares?sid=${z.dataset.v}`);const m=modal(`<h3>${esc(x.name)} şəkil təklif edir</h3><img src="${x.image}" style="width:100%;max-height:55vh;object-fit:contain;border-radius:10px"><div class="row2" style="margin-top:10px"><button class="btn" id="sa">✓ Qəbul et, hamıya göstər</button><button class="btn d" id="sr">Rədd et</button></div>`);
+const dec=async ok=>{try{await api("POST",`/api/rooms/${R.id}/decide`,{sid:x.id,ok});m.remove();if(ok)toast("Şəkil hamıya göndərildi");rpoll()}catch(e){toast(e.message)}};$("#sa").onclick=()=>dec(true);$("#sr").onclick=()=>dec(false)}catch(e){toast(e.message)}})}catch(e){}}
 
 /* ---------- Müəllim dərsi açanda avtomatik keçid ---------- */
 async function watch(){if(!tok||!user||user.role==="admin"||R)return;if(typeof X!=="undefined"&&X&&!X.done)return;
